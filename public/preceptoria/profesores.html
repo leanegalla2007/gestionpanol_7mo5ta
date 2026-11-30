@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preceptoría - Planta Docente y Materias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="profesores.css">
+</head>
+<body>
+  <div class="container">
+    <header style="justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <div>
+          <h1>Planta Docente</h1>
+          <p style="font-size: 0.85rem; opacity: 0.9;">Registro de Profesores, Antigüedad, Múltiples Cursos y Novedades</p>
+        </div>
+      </div>
+      <a href="fichadealumnos.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #475569;"><i class="fa-solid fa-arrow-left"></i> Volver a Alumnos</a>
+    </header>
+    <div class="grid-container">
+      <div class="card">
+        <h2 id="profFormTitle"><i class="fa-solid fa-user-plus"></i> Registrar Profesor</h2>
+        <form id="profesorForm">
+          <div class="form-group"><label for="profNombre">Nombre y Apellido del Profesor/a</label><input type="text" id="profNombre" placeholder="Ej: Ing. Martínez Carlos" required></div>
+          <div class="form-row">
+            <div class="form-group"><label for="profDni">DNI</label><input type="text" id="profDni" placeholder="Ej: 28456789"></div>
+            <div class="form-group"><label for="profTelefono">Teléfono de Contacto</label><input type="text" id="profTelefono" max="8" placeholder="Ej: 2214567890"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="profEdad">Edad Actual</label><input type="number" id="profEdad" placeholder="Ej: 52" min="18" max="80" required></div>
+            <div class="form-group"><label for="profIngreso">Año de Ingreso a la Escuela</label><input type="number" id="profIngreso" placeholder="Ej: 2010" min="1970" max="2026" required></div>
+          </div>
+          <div class="asignaciones-box">
+            <label><i class="fa-solid fa-chalkboard"></i> Cursos y Materias Asignadas</label>
+            <div class="form-row" style="margin-top: 8px;">
+              <div class="form-group" style="margin-bottom: 5px;"><input type="text" id="tempMateria" placeholder="Materia (Ej: Redes)"></div>
+              <div class="form-group" style="margin-bottom: 5px;"><input type="text" id="tempCurso" placeholder="Curso (Ej: 6° 5°)"></div>
+            </div>
+            <button type="button" class="btn" style="background-color: #0284c7; margin-top: 5px; padding: 8px;" onclick="addTempAsignacion()"><i class="fa-solid fa-plus"></i> Agregar este Curso/Materia</button>
+            <div id="tempAsignacionesList" style="margin-top: 12px;"></div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" id="btnProfSubmit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Guardar Profesor</button>
+            <button type="button" id="btnProfCancel" class="btn-cancel" style="display: none;" onclick="cancelProfEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2><i class="fa-solid fa-id-card-clip"></i> Listado de Profesores y Cursos</h2>
+        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchProfInput" placeholder="Buscar por Profesor, Materia o Curso..."></div>
+        <div class="table-responsive"><table><thead><tr><th>Profesor/a</th><th>Cursos y Materias Asignadas</th><th>Antigüedad / Jubilación</th><th>Novedades (Carpeta / Salidas)</th><th>Acciones</th></tr></thead><tbody id="profTableBody"></tbody></table></div>
+        <div id="emptyProfState" class="empty-state" style="display: none;"><i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i><p>No hay profesores registrados aún.</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="novedadesModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h3 id="modalNovTitle"><i class="fa-solid fa-clipboard-user"></i> Novedades Docentes</h3><button class="close-modal" onclick="closeNovedadesModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="novedadForm">
+          <div class="form-row">
+            <div class="form-group"><label for="novTipo">Tipo de Novedad</label><select id="novTipo" required><option value="Carpeta Médica">Carpeta Médica / Licencia</option><option value="Salida Educativa">Salida Educativa</option><option value="Inasistencia">Inasistencia Particular</option><option value="Otro">Otro Evento</option></select></div>
+            <div class="form-group"><label for="novFecha">Fecha</label><input type="date" id="novFecha" required></div>
+          </div>
+          <div class="form-group"><label for="novDetalle">Motivo / Observaciones</label><input type="text" id="novDetalle" placeholder="Ej: Visita técnica" required></div>
+          <button type="submit" class="btn" style="margin-top: 0; background-color: #d97706;"><i class="fa-solid fa-plus"></i> Registrar Novedad</button>
+        </form>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
+        <h4>Historial de Novedades</h4>
+        <div class="table-responsive" style="margin-top: 10px;"><table><thead><tr><th>Tipo</th><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody id="novedadesTableBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <script src="profesores.js"></script>
+</body>
+</html>

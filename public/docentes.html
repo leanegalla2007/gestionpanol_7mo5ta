@@ -30,6 +30,7 @@
                                 <th class="text-center">DNI</th>
                                 <th class="text-center">Turno</th>
                                 <th class="text-center">Curso</th>
+                                <th class="text-center">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tabla-docentes">
@@ -91,6 +92,18 @@
                            </div>
                         </div>
                         <div class="mb-3">
+                        <label for="fecha_nacimiento" class="form-label">Año de nacimiento</label>
+                            <input type="date" id="fecha-nacimiento" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                        <label for="fecha_ingreso" class="form-label">Año de ingreso escolar</label>
+                            <input type="date" id="fecha-ingreso" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                        <label for="telefono" class="form-label">Telefono Movil</label>
+                            <input type="number" id="telefono" class="form-control">
+                        </div>
+                        <div class="mb-3">
                         <label for="docente-anio" class="form-label">Año asignado</label>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="anios" id="1Anio" value="1">
@@ -121,15 +134,131 @@
                                 <label class="form-check-label" for="7Anio">7° Año</label>
                             </div>
                         </div>
+                        <div class="mb-3">
+                        <label for="materias" class="form-label">Materias Asignadas</label>
+                            <input type="text" id="materias" class="form-control">
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" form="form-docente" class="btn btn-success">Guardar en Base de Datos</button>
+                        <button type="submit" form="form-docente" class="btn btn-success">Guardar</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+
+    <div class="modal fade" id="modalInfo" tabindex="-1" aria-labelledby="modalInfoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalInfoLabel">Más información del Docente</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold mb-1">Nombre y Apellido</label>
+                        <div class="form-control bg-light" id="info-nombre">-</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold mb-1">DNI</label>
+                        <div class="form-control bg-light" id="info-dni">-</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold mb-1">Teléfono</label>
+                        <div class="form-control bg-light" id="info-telefono">-</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold mb-1">Fecha de Nacimiento</label>
+                        <div class="form-control bg-light" id="info-nacimiento">-</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold mb-1">Fecha de Ingreso</label>
+                        <div class="form-control bg-light" id="info-ingreso">-</div>
+                    </div>
+                </div>
+                <hr>
+                <label class="form-label fw-bold mb-2">Cursos y Materias Asignados</label>
+                <ul class="list-group mb-3" id="info-asignaciones">
+                    <li class="list-group-item text-muted">Sin asignaciones</li>
+                </ul>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNovedades" tabindex="-1" aria-labelledby="modalNovedadesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNovedadesLabel">
+                    Novedades — <span id="novedades-docente-nombre">Docente</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="form-novedad" class="mb-4">
+                    <input type="hidden" id="novedad-docente-id">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="novedad-tipo" class="form-label fw-semibold">Tipo de Novedad</label>
+                            <select id="novedad-tipo" class="form-select" required>
+                                <option value="Carpeta Médica / Licencia" selected>Carpeta Médica / Licencia</option>
+                                <option value="Inasistencia">Inasistencia</option>
+                                <option value="Llegada tarde / Salida">Llegada tarde / Salida</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="novedad-fecha" class="form-label fw-semibold">Fecha</label>
+                            <input type="date" id="novedad-fecha" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="novedad-motivo" class="form-label fw-semibold">Motivo / Observaciones</label>
+                        <input
+                            type="text"
+                            id="novedad-motivo"
+                            class="form-control"
+                            placeholder="Ej: Visita técnica o certificado médico"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn text-white fw-semibold" style="background-color: #d97706;">
+                        + Registrar Novedad
+                    </button>
+                </form>
+
+                <hr>
+
+                <h6 class="fw-bold mb-3">Historial de Novedades</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Fecha</th>
+                                <th>Detalle</th>
+                                <th class="text-end">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-historial-novedades">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Sin novedades registradas</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -138,42 +267,139 @@
         document.getElementById('titulo-anio').innerHTML = `Listado de Docentes - Año ${anioSeleccionado}`
 
         const API_URL = 'http://localhost:3000/api/docentes';
+        const API_NOVEDADES = 'http://localhost:3000/api/novedades';
+        let docentesActuales = [];
+
+        function calcularEdad(fechaNacimiento) {
+    if (!fechaNacimiento) return '-';
+    const hoy = new Date();
+    const nac = new Date(fechaNacimiento);
+    if (Number.isNaN(nac.getTime())) return '-';
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    const m = hoy.getMonth() - nac.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+    return edad >= 0 ? `${edad} años` : '-';
+}
+
+function calcularAntiguedad(fechaIngreso) {
+    if (!fechaIngreso) return '-';
+    const hoy = new Date();
+    const ing = new Date(fechaIngreso);
+    if (Number.isNaN(ing.getTime())) return '-';
+    let anios = hoy.getFullYear() - ing.getFullYear();
+    const m = hoy.getMonth() - ing.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < ing.getDate())) anios--;
+    return anios >= 0 ? `${anios} ${anios === 1 ? 'año' : 'años'}` : '-';
+}
         //1. FUNCION PARA REDIBUJAR LA TABLA ANCHA
         async function cargarLista() {
-            console.log("El boton de actualizar funciona y llamo a la funcion");
-            const tabla = document.getElementById('tabla-docentes');
-            try {
-                tabla.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Actualizando lista... </td></tr>`;
-                const respuesta = await fetch (`${API_URL}/${anioSeleccionado}`);
-                const docentes = await respuesta.json();
+    console.log("El boton de actualizar funciona y llamo a la funcion");
+    const tabla = document.getElementById('tabla-docentes');
+    if (!tabla) return;
 
-                tabla.innerHTML = '';
+    try {
+        tabla.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Actualizando lista...</td></tr>`;
+        const respuesta = await fetch(`${API_URL}/${anioSeleccionado}`);
+        if (!respuesta.ok) throw new Error('Error al obtener docentes');
 
-                if (docentes.length === 0) {
-                    tabla.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4"No hay docentes registrados para este año.</td></tr>`;
-                        return;
-                }
-                
+        const docentes = await respuesta.json();
+        docentesActuales = Array.isArray(docentes) ? docentes : [];
 
-                docentes.forEach(docentes => {
-                    const fila = document.createElement('tr');
+        tabla.innerHTML = '';
 
-                    fila.innerHTML = `
-                    <td class="text-center"><strong>${docentes.nombre}</strong></td>
-                    <td class="text-center"><strong>${docentes.apellido}</strong></td> 
-                    <td class="text-center">${docentes.dni}</td>
-                    <td class="text-center"><span>${docentes.turno}</span></td>
-                    <td class="text-center"><span>${docentes.curso}</span></td>
-                    `
-                    tabla.appendChild(fila);
-                });
-
-            }  catch (error) {
-                console.error(error);
-                tabla.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">Error al conectar con la API.</td></tr>`
-            }
+        if (docentesActuales.length === 0) {
+            tabla.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No hay docentes registrados para este año.</td></tr>`;
+            return;
         }
 
+        docentesActuales.forEach((doc, index) => {
+            const nombreCompleto =
+                doc.nombre_completo ||
+                [doc.nombre, doc.apellido].filter(Boolean).join(' ').trim() ||
+                '-';
+            const antiguedad = calcularAntiguedad(doc.fecha_ingreso);
+            const cantNovedades = doc.total_novedades ?? doc.cantidad_novedades ?? 0;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${doc.nombre || '-'}</td>
+                <td>${doc.apellido || '-'}</td>
+                <td>${doc.dni || '-'}</td>
+                <td>${doc.turno || '-'}</td>
+                <td>${doc.curso || '-'} <small class="text-muted">(${antiguedad})</small></td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-warning text-white" onclick="abrirModalNovedadesPorIndice(${index})">
+                        ${cantNovedades} Novedades
+                    </button>
+                    <button type="button" class="btn btn-sm btn-info text-white" onclick="abrirModalInfoPorIndice(${index})">
+                        Más Info
+                    </button>
+                </td>
+            `;
+            tabla.appendChild(tr);
+        });
+    } catch (error) {
+        console.error("Error al cargar lista:", error);
+        tabla.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Error al cargar los docentes.</td></tr>`;
+    }
+}
+
+function abrirModalInfoPorIndice(index) {
+    const doc = docentesActuales[index];
+    if (!doc) return;
+
+    const nombreCompleto =
+        doc.nombre_completo ||
+        [doc.nombre, doc.apellido].filter(Boolean).join(' ').trim() ||
+        '-';
+
+    const fechaNacFmt = doc.fecha_nacimiento
+        ? new Date(doc.fecha_nacimiento).toLocaleDateString('es-AR')
+        : '-';
+    const edadTxt = calcularEdad(doc.fecha_nacimiento);
+
+    const fechaIngFmt = doc.fecha_ingreso
+        ? new Date(doc.fecha_ingreso).toLocaleDateString('es-AR')
+        : '-';
+    const antTxt = calcularAntiguedad(doc.fecha_ingreso);
+
+    document.getElementById('info-nombre').textContent = nombreCompleto;
+    document.getElementById('info-dni').textContent = doc.dni || '-';
+    document.getElementById('info-telefono').textContent = doc.telefono || '-';
+    document.getElementById('info-nacimiento').textContent =
+        fechaNacFmt !== '-' ? `${fechaNacFmt} (${edadTxt})` : '-';
+    document.getElementById('info-ingreso').textContent =
+        fechaIngFmt !== '-' ? `${fechaIngFmt} (${antTxt})` : '-';
+
+    const listaAsignaciones = document.getElementById('info-asignaciones');
+    listaAsignaciones.innerHTML = '';
+
+    const materiasArr = (doc.materias || '')
+        .split(',')
+        .map(m => m.trim())
+        .filter(Boolean);
+
+    if (materiasArr.length === 0 && !doc.curso && !doc.anio_curso) {
+        listaAsignaciones.innerHTML = '<li class="list-group-item text-muted">Sin asignaciones</li>';
+    } else {
+        materiasArr.forEach(materia => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center';
+            const detalleCurso = [doc.anio_curso, doc.curso].filter(Boolean).join(' · ');
+            li.innerHTML = `<span>${materia}</span>${detalleCurso ? `<span class="badge bg-primary">${detalleCurso}</span>` : ''}`;
+            listaAsignaciones.appendChild(li);
+        });
+    }
+
+    const modalEl = document.getElementById('modalInfo');
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+function abrirModalNovedadesPorIndice(index) {
+    const doc = docentesActuales[index];
+    if (!doc) return;
+    abrirModalNovedades(doc);
+}
     document.addEventListener('DOMContentLoaded', cargarLista);
             if(anioSeleccionado) {
                 const checkboxCorrespondiente = document.querySelector(`input[name="anios"][value="${anioSeleccionado}"]`);

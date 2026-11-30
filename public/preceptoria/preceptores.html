@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preceptoría - Planta de Preceptores</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="profesores.css">
+</head>
+<body>
+  <div class="container">
+    <header style="justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <i class="fa-solid fa-user-tie"></i>
+        <div>
+          <h1>Planta de Preceptores/as</h1>
+          <p style="font-size: 0.85rem; opacity: 0.9;">Registro de Preceptores, Antigüedad, Cursos a Cargo y Novedades</p>
+        </div>
+      </div>
+      <a href="fichadealumnos.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #475569;"><i class="fa-solid fa-arrow-left"></i> Volver a Alumnos</a>
+    </header>
+    <div class="grid-container">
+      <div class="card">
+        <h2 id="precFormTitle"><i class="fa-solid fa-user-plus"></i> Registrar Preceptor/a</h2>
+        <form id="preceptorForm">
+          <div class="form-group"><label for="precNombre">Nombre y Apellido</label><input type="text" id="precNombre" placeholder="Ej: Prof. Gómez María" required></div>
+          <div class="form-row">
+            <div class="form-group"><label for="precDni">DNI</label><input type="text" id="precDni" placeholder="Ej: 28456789"></div>
+            <div class="form-group"><label for="precTelefono">Teléfono de Contacto</label><input type="text" id="precTelefono" placeholder="Ej: 2214567890"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="precEdad">Edad Actual</label><input type="number" id="precEdad" placeholder="Ej: 45" min="18" max="80" required></div>
+            <div class="form-group"><label for="precIngreso">Año de Ingreso</label><input type="number" id="precIngreso" placeholder="Ej: 2012" min="1970" max="2026" required></div>
+          </div>
+          <div class="asignaciones-box">
+            <label><i class="fa-solid fa-chalkboard"></i> Cursos a Cargo y Turno</label>
+            <div class="form-row" style="margin-top: 8px;">
+              <div class="form-group" style="margin-bottom: 5px;"><input type="text" id="tempCursoPrec" placeholder="Curso (Ej: 6° 5°)"></div>
+              <div class="form-group" style="margin-bottom: 5px;">
+                <select id="tempTurnoPrec"><option value="Mañana">Mañana</option><option value="Tarde">Tarde</option><option value="Vespertino/Noche">Vespertino/Noche</option></select>
+              </div>
+            </div>
+            <button type="button" class="btn" style="background-color: #10b981; margin-top: 5px; padding: 8px;" onclick="addTempCursoPrec()"><i class="fa-solid fa-plus"></i> Agregar este Curso</button>
+            <div id="tempCursosList" style="margin-top: 12px;"></div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" id="btnPrecSubmit" class="btn" style="background-color: #10b981;"><i class="fa-solid fa-floppy-disk"></i> Guardar Preceptor</button>
+            <button type="button" id="btnPrecCancel" class="btn-cancel" style="display: none;" onclick="cancelPrecEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2><i class="fa-solid fa-id-card-clip"></i> Listado de Preceptores/as</h2>
+        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchPrecInput" placeholder="Buscar por Nombre o Curso a cargo..."></div>
+        <div class="table-responsive"><table><thead><tr><th>Preceptor/a</th><th>Cursos a Cargo</th><th>Antigüedad / Jubilación</th><th>Novedades (Licencias / Salidas)</th><th>Acciones</th></tr></thead><tbody id="precTableBody"></tbody></table></div>
+        <div id="emptyPrecState" class="empty-state" style="display: none;"><i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i><p>No hay preceptores registrados aún.</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="novedadesPrecModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h3 id="modalPrecNovTitle"><i class="fa-solid fa-clipboard-user"></i> Novedades de Preceptoría</h3><button class="close-modal" onclick="closePrecNovedadesModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="novedadPrecForm">
+          <div class="form-row">
+            <div class="form-group"><label for="novPrecTipo">Tipo de Novedad</label><select id="novPrecTipo" required><option value="Carpeta Médica">Carpeta Médica / Licencia</option><option value="Salida Educativa">Salida Educativa a Cargo</option><option value="Inasistencia">Inasistencia Particular</option><option value="Otro">Otro Evento</option></select></div>
+            <div class="form-group"><label for="novPrecFecha">Fecha</label><input type="date" id="novPrecFecha" required></div>
+          </div>
+          <div class="form-group"><label for="novPrecDetalle">Motivo / Observaciones</label><input type="text" id="novPrecDetalle" placeholder="Ej: Acompañamiento en salida técnica" required></div>
+          <button type="submit" class="btn" style="margin-top: 0; background-color: #d97706;"><i class="fa-solid fa-plus"></i> Registrar Novedad</button>
+        </form>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
+        <h4>Historial de Novedades</h4>
+        <div class="table-responsive" style="margin-top: 10px;"><table><thead><tr><th>Tipo</th><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody id="novedadesPrecTableBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <script src="preceptores.js"></script>
+</body>
+</html>

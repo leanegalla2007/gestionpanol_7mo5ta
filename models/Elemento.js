@@ -38,6 +38,7 @@ class Elemento {
             const categoria = datos.categoria || '';
             const cantidad_total = parseInt(datos.cantidad_total) || 0;
             const cant_reparacion =parseInt(datos.cant_reparacion) || 0;
+            const responsable = datos.responsable ?? null;  
             const stock_minimo = parseInt(datos.stock_minimo) || 0;
             const estado = datos.estado || 'Disponible';
             const motivo = datos.motivo;
@@ -50,10 +51,10 @@ class Elemento {
                 throw new Error("El campo 'nombre' es requerido.");
             }
 
-            const sql = 'INSERT INTO elementos (nombre, marca, categoria, cantidad_total, cant_reparacion, stock_minimo, estado, motivo, recomendacion_por, fecha_reparacion, fecha_compra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-            const [result] = await db.query(sql, [nombre, marca, categoria, cantidad_total, cant_reparacion, stock_minimo, estado, motivo, recomendacion_por, fecha_reparacion, fecha_compra]);
+            const sql = 'INSERT INTO elementos (nombre, marca, categoria, cantidad_total, cant_reparacion, stock_minimo, estado, motivo, recomendacion_por, responsable, fecha_reparacion, fecha_compra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+            const [result] = await db.query(sql, [nombre, marca, categoria, cantidad_total, cant_reparacion, stock_minimo, estado, motivo, recomendacion_por, responsable, fecha_reparacion, fecha_compra]);
             
-            return { id: result.insertId, nombre, marca, categoria, cantidad_total, cant_reparacion, stock_minimo, estado, motivo, recomendacion_por, fecha_reparacion, fecha_compra };
+            return { id: result.insertId, nombre, marca, categoria, cantidad_total, cant_reparacion, stock_minimo, estado, motivo, recomendacion_por, responsable, fecha_reparacion, fecha_compra };
         } catch (error) {
             throw new Error('Error al crear el elemento: ' + error.message);
         }
@@ -61,23 +62,23 @@ class Elemento {
 
     // 4. Actualizar el estado de un elemento (ej: de 'Disponible' a 'En Reparación')
     // 4. Cambiar estado (ej: de 'Disponible' a 'En Reparación' o viceversa)
-    static async updateStockYEstado(id, nuevoStock, nuevoEstado, fecha_reparacion = null) {
+    static async updateStockYEstado(id, nuevoStock, nuevoEstado, fecha_reparacion = null, responsable = null) {
         try {
             let sql, params;
 
             // Si se envió una fecha (por ejemplo, al mandar a reparación)
             if (fecha_reparacion !== null) {
-                sql = "UPDATE elementos SET cantidad_total = ?, estado = ?, fecha_reparacion = ? WHERE id = ?";
-                params = [nuevoStock, nuevoEstado, fecha_reparacion, id];
+                sql = "UPDATE elementos SET cantidad_total = ?, estado = ?, fecha_reparacion = ?, responsable = COALESE(?, responsable) WHERE id = ?";
+                params = [nuevoStock, nuevoEstado, fecha_reparacion, responsable, id];
             } else {
                 // Si NO se envió fecha (como en las devoluciones donde pasa a 'Disponible'), 
                 // actualizamos el stock y el estado, y limpiamos la fecha de reparación a NULL.
-                sql = "UPDATE elementos SET cantidad_total = ?, estado = ?, fecha_reparacion = NULL WHERE id = ?";
+                sql = "UPDATE elementos SET cantidad_total = ?, estado = ?, fecha_reparacion = null, responsable = null WHERE id = ?";
                 params = [nuevoStock, nuevoEstado, id];
             }
 
             await db.query(sql, params);
-            return { id, cantidad_total: nuevoStock, estado: nuevoEstado };
+            return { id, cantidad_total: nuevoStock, estado: nuevoEstado, responsable };
         } catch (error) {
             throw new Error('Error al actualizar el estado del elemento: ' + error.message);
         }
@@ -85,14 +86,14 @@ class Elemento {
     
     static async actualizarStock(id, datosStock) {
         try {
-            const { nombre, categoria, cantidad_total, stock_minimo, estado, cant_reparacion = 0, fecha_reparacion } = datosStock;
+            const { nombre, categoria, cantidad_total, stock_minimo, estado, cant_reparacion = 0, fecha_reparacion, responsable = null } = datosStock;
             let sql, params;
             if (fecha_reparacion !== undefined) {
-                sql = "UPDATE elementos SET nombre = ?, categoria = ?, cantidad_total = ?, stock_minimo = ?, estado = ?, cant_reparacion = ?, fecha_reparacion = ? WHERE id = ?";
+                sql = "UPDATE elementos SET nombre = ?, categoria = ?, cantidad_total = ?, stock_minimo = ?, estado = ?, cant_reparacion = ?, fecha_reparacion = ?, responsable = COALESE(?, responsable) WHERE id = ?";
                 params = [nombre, categoria, cantidad_total, stock_minimo, estado, cant_reparacion, fecha_reparacion, id]
             } else {
-                sql = "UPDATE elementos SET nombre = ?, categoria = ?, cantidad_total = ?, stock_minimo = ?, estado = ?, cant_reparacion = ?, WHERE id = ?";
-                params = [nombre, categoria, cantidad_total, stock_minimo, estado, cant_reparacion, id]
+                sql = "UPDATE elementos SET nombre = ?, categoria = ?, cantidad_total = ?, stock_minimo = ?, estado = ?, cant_reparacion = ?, responsable = COALESE(?, responsable) WHERE id = ?";
+                params = [nombre, categoria, cantidad_total, stock_minimo, estado, cant_reparacion, responsable, id]
             }
             const [result] = await db.query(sql, params);
 

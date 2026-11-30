@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planilla de Preceptoría - Escuela Técnica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header style="justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <div>
+          <h1>Planilla de Preceptoría</h1>
+          <p style="font-size: 0.85rem; opacity: 0.9;">Registro de Estudiantes, Cursos, Historial y Pendientes</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <a href="preceptores.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #10b981;"><i class="fa-solid fa-user-tie"></i> Gestión de Preceptores</a>
+        <a href="profesores.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #0284c7;"><i class="fa-solid fa-chalkboard-user"></i> Gestión de Profesores</a>
+        <a href="/../index.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #d97706;"><i class="fa-solid fa-chalkboard-user"></i> Volver al inicio</a>
+      </div>
+    </header>
+    <div class="grid-container">
+      <div class="card">
+        <h2 id="formTitle"><i class="fa-solid fa-user-plus"></i> Registrar Alumno</h2>
+        <form id="studentForm">
+          <div class="form-group"><label for="curso">Curso / División</label><input type="text" id="curso" placeholder="Ej: 6° 5° o 7° 1°" required></div>
+          <div class="form-group preceptor-card"><label for="preceptor"><i class="fa-solid fa-user-tie"></i> Preceptor / Preceptora a Cargo (Auto)</label><input type="text" id="preceptor" placeholder="Se asigna según el curso" readonly style="background:#f1f5f9;"></div>
+          <div class="form-group" style="margin-top: 15px;"><label for="nombre">Nombre y Apellido del Alumno</label><input type="text" id="nombre" placeholder="Ej: Juan Pérez" required></div>
+          <div class="form-row">
+            <div class="form-group"><label for="dni">DNI</label><input type="text" id="dni" placeholder="Ej: 45678901" required></div>
+            <div class="form-group"><label for="telefono">Teléfono</label><input type="text" id="telefono" placeholder="Ej: 2214567890" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="calle">Calle</label><input type="text" id="calle" placeholder="Ej: Calle 12" required></div>
+            <div class="form-group"><label for="casa">N° / Casa</label><input type="text" id="casa" placeholder="Ej: 456 o Mz 3 Lote 2" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="turno">Turno (Auto)</label><select id="turno" disabled required><option value="Mañana">Mañana</option><option value="Tarde">Tarde</option><option value="Vespertino/Noche">Vespertino/Noche</option></select></div>
+            <div class="form-group"><label for="especialidad">Especialidad (Auto)</label><select id="especialidad" disabled required><option value="Ciclo Básico">Ciclo Básico (1° a 3° Año)</option><option value="Informática">Informática</option><option value="Electromecánica">Electromecánica</option><option value="Energías Renovables">Energías Renovables</option><option value="Otra">Otra Especialidad</option></select></div>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-list-check"></i> Materias Pendientes y Año</label>
+            <div class="dropdown-select-container">
+              <div id="dropdownToggle" class="dropdown-select-header" onclick="togglePendientesDropdown()"><span id="dropdownSelectedText" style="color: #64748b;">Seleccionar materias...</span><i id="dropdownArrow" class="fa-solid fa-chevron-down"></i></div>
+              <div id="dropdownContent" class="dropdown-select-content" style="display: none;"><div id="itemsPendientes" class="lista-pendientes-ul"></div></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" id="btnSubmit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Guardar Registro</button>
+            <button type="button" id="btnCancelEdit" class="btn-cancel" style="display: none;" onclick="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom: 25px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+            <h2 style="margin-bottom: 0;"><i class="fa-solid fa-list-check"></i> Alumnos por Curso</h2>
+            <button class="btn-graduate-all" onclick="graduateAllSeventh()" title="Egresar todo 7mo"><i class="fa-solid fa-user-graduate"></i> Egresar todo 7mo</button>
+          </div>
+          <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchInput" placeholder="Buscar por Alumno, DNI, Teléfono, Curso, Pendientes o Preceptor..."></div>
+          <div id="coursesContainer"></div>
+          <div id="emptyState" class="empty-state" style="display: none;"><i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i><p>No hay alumnos activos registrados.</p></div>
+        </div>
+        <div class="card" style="border-left: 4px solid #16a34a;">
+          <h2><i class="fa-solid fa-user-graduate" style="color: #16a34a;"></i> Archivo de Egresados</h2>
+          <div id="graduatesContainer"></div>
+          <div id="emptyGraduates" class="empty-state" style="display: none; padding: 15px;"><p style="font-size: 0.9rem;">No hay egresados registrados en el archivo.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PROFESORES Y MATERIAS -->
+  <div id="teachersModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h3 id="modalCourseTitle"><i class="fa-solid fa-chalkboard-user"></i> Profesores y Materias</h3><button class="close-modal" onclick="closeTeachersModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="teacherForm">
+          <div class="form-row">
+            <div class="form-group"><label for="materiaNombre">Materia</label><input type="text" id="materiaNombre" placeholder="Ej: Redes Locales" required></div>
+            <div class="form-group"><label for="profesorNombre">Profesor / Profesoras</label><input type="text" id="profesorNombre" placeholder="Ej: Ing. Martínez" required></div>
+          </div>
+          <button type="submit" class="btn" style="margin-top: 0;"><i class="fa-solid fa-plus"></i> Asignar Materia / Profesor</button>
+        </form>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
+        <h4>Plantilla Docente del Curso</h4>
+        <div class="table-responsive" style="margin-top: 10px;"><table><thead><tr><th>Materia</th><th>Profesor/a</th><th>Acción</th></tr></thead><tbody id="teachersTableBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORIAL -->
+  <div id="historyModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+      <div class="modal-header"><h3 id="modalStudentName"><i class="fa-solid fa-folder-open"></i> Historial del Alumno</h3><button class="close-modal" onclick="closeHistoryModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="historyForm" style="margin-bottom: 20px; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px dashed var(--border-color);">
+          <input type="hidden" id="editHistoryIndex" value="">
+          <h4 id="historyFormTitle" style="font-size: 0.95rem; margin-bottom: 10px; color: var(--primary-color);">Cargar Nuevo Registro al Historial</h4>
+          <div class="form-row">
+            <div class="form-group"><label for="histTipo">Categoría</label><select id="histTipo" required><option value="Faltas">Faltas / Inasistencias</option><option value="Actas">Actas Disciplinarias / Sanciones</option><option value="Repetición">Informes de Repetición</option></select></div>
+            <div class="form-group"><label for="histFecha">Fecha</label><input type="date" id="histFecha" required></div>
+          </div>
+          <div class="form-group"><label for="histDetalle">Detalle / Motivo / Observaciones</label><input type="text" id="histDetalle" placeholder="Ej: Falta injustificada" required></div>
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" id="btnHistorySubmit" class="btn" style="margin-top:0; background-color:#d97706;"><i class="fa-solid fa-plus"></i> Añadir al Historial</button>
+            <button type="button" id="btnHistoryCancel" class="btn-cancel" style="display: none; margin-top:0;" onclick="cancelHistoryEdit()">Cancelar</button>
+          </div>
+        </form>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+          <div style="background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+            <h5 style="color: #b45309; margin-bottom: 8px; border-bottom: 2px solid #fef3c7; padding-bottom: 4px;"><i class="fa-solid fa-calendar-xmark"></i> Faltas</h5>
+            <div class="table-responsive"><table><thead><tr><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody id="faltasTableBody"></tbody></table></div>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+            <h5 style="color: #991b1b; margin-bottom: 8px; border-bottom: 2px solid #fee2e2; padding-bottom: 4px;"><i class="fa-solid fa-file-lines"></i> Actas</h5>
+            <div class="table-responsive"><table><thead><tr><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody id="actasTableBody"></tbody></table></div>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+            <h5 style="color: #6b21a8; margin-bottom: 8px; border-bottom: 2px solid #f3e8ff; padding-bottom: 4px;"><i class="fa-solid fa-rotate-right"></i> Repetición</h5>
+            <div class="table-responsive"><table><thead><tr><th>Fecha</th><th>Detalle</th><th>Acción</th></tr></thead><tbody id="repeticionTableBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA VER MATERIAS PENDIENTES CON SU AÑO -->
+  <div id="pendientesModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="modalPendientesTitle"><i class="fa-solid fa-folder-open" style="color: #d97706;"></i> Materias Pendientes</h3>
+        <button class="close-modal" onclick="closePendientesModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalPendientesListContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; background: #f8fafc; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

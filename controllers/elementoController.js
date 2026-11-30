@@ -52,14 +52,14 @@ createElemento: async (req, res) => {
 updateEstadoElemento: async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, marca, categoria, cantidad_total, motivo, recomendacion_por, stock_minimo, estado, cant_reparacion = 0, fecha_reparacion, fecha_compra } = req.body;
+        const { nombre, marca, categoria, cantidad_total, motivo, recomendacion_por, stock_minimo, estado, cant_reparacion = 0, fecha_reparacion, fecha_compra, responsable = null } = req.body;
 
         const sql = `
             UPDATE elementos 
-            SET nombre = ?, marca = ?, categoria = ?, cantidad_total = ?, motivo = ?, recomendacion_por = ?, stock_minimo = ?, estado = ?, cant_reparacion = ?, fecha_reparacion = ?, fecha_compra = ?
+            SET nombre = ?, marca = ?, categoria = ?, cantidad_total = ?, motivo = ?, recomendacion_por = ?, stock_minimo = ?, estado = ?, cant_reparacion = ?, fecha_reparacion = ?, fecha_compra = ?, responsable = ?
             WHERE id = ?
         `;
-    const parametros = [nombre, marca, categoria, cantidad_total, motivo, recomendacion_por, stock_minimo, estado, cant_reparacion, fecha_reparacion, fecha_compra, id];
+    const parametros = [nombre, marca, categoria, cantidad_total, motivo, recomendacion_por, stock_minimo, estado, cant_reparacion, fecha_reparacion, fecha_compra, responsable, id];
 
     await db.query(sql, parametros);
     
@@ -74,13 +74,13 @@ updateEstadoElemento: async (req, res) => {
 cambiarAReparacion: async (req, res) => {
     try {
         const { id } = req.params;
-        const { nuevoStock } = req.body; // O como recibas los datos
+        const { nuevoStock, responsable = null } = req.body; // O como recibas los datos
 
         // 1. Generamos la fecha y hora exacta actual
         const fechaActual = new Date().toISOString().slice(0, 19).replace("T", " ");
 
         // 2. Llamamos al modelo pasándole la fecha junto con los demás datos
-        await Elemento.updateStockYEstado(id, nuevoStock, 'Reparacion', fechaActual);
+        await Elemento.updateStockYEstado(id, nuevoStock, 'Reparacion', fechaActual, responsable);
 
         return res.status(200).json({ message: 'Enviado a reparación correctamente' });
     } catch (error) {
@@ -108,7 +108,8 @@ createCompra: async (req, res) => {
         cantidad_total,
         stock_minimo,
         cant_reparacion = 0,
-        estado = 'Disponible'
+        estado = 'Disponible',
+        responsable = null
     } = req.body;
 
     if (!nombre || !nombre.trim()) {
@@ -122,6 +123,7 @@ createCompra: async (req, res) => {
     const cantRep = parseInt(cant_reparacion, 10) || 0;
     const precioNum = parseFloat(precio) || 0;
     const recomendacion = motivo === 'Recomendacion' ? (recomendacion_por || null) : null;
+    const respon = responsable;
 
     let elementoId;
     let conn;
@@ -149,7 +151,8 @@ createCompra: async (req, res) => {
                      precio = ?,
                      motivo = ?,
                      recomendacion_por = ?,
-                     categoria = COALESCE(?, categoria)
+                     categoria = COALESCE(?, categoria),
+                     responsable = COALESCE(?, responsable)
                  WHERE id = ?`,
                 [
                     nuevoStock,
@@ -158,14 +161,15 @@ createCompra: async (req, res) => {
                     motivo || 'Falta de stock',
                     recomendacion || '-',
                     categoria || null,
+                    respon || null,
                     elementoId
                 ]
             );
         } else {
             const [insertElem] = await runner.query(
                 `INSERT INTO elementos
-                    (nombre, marca, categoria, motivo, recomendacion_por, precio, cantidad_total, stock_minimo, cant_reparacion, estado)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                    (nombre, marca, categoria, motivo, recomendacion_por, precio, cantidad_total, stock_minimo, cant_reparacion, estado, responsable)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     nombreLimpio,
                     marcaLimpia,
@@ -176,7 +180,8 @@ createCompra: async (req, res) => {
                     cantidadComprada,
                     stockMin,
                     cantRep,
-                    estado
+                    estado,
+                    respon
                 ]
             );
             elementoId = insertElem.insertId;

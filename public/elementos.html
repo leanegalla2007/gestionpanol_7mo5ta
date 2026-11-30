@@ -64,7 +64,7 @@
                         <th>Fecha de registro</th>
                         <th class="text-center">Nombre del Elemento</th>
                         <th class="text-center">Categoría</th>
-                        <th class="text-center">Estado</th>
+                        <th class="text-center">Responsable</th>
                         <th class="text-center">Cant. en Reparación</th>
                         <th class="text-center">Stock Disponible</th>
                         <th class="text-center">Acciones</th>
@@ -211,6 +211,13 @@
                             <input type="number" class="form-control" id="edit-cant_reparacion" min="1" value="1">
                             <div class="form-text">No puede superar el stock total del elemento.</div>
                         </div>
+                        <div class="mb-3 d-none" id="contenedor-responsable">
+                            <label for="edit-responsable" class="form-label">Docente responsable</label>
+                            <select id="edit-responsable" class="form-select">
+                                <option value="" selected disabled>Cargando docentes...</option>
+                            </select>
+                            <small class="text-muted">Aparecera siempre que se sepa quien fue el ultimo docente en usar este elemento</small>
+                        </div>
                         <div class="mb-3">
                             <label for="cantidad_total" class="form-label">Cantidad Inicial</label>
                             <input type="number" id="edit-cantidad_total" class="form-control" min="1" value="1" required>
@@ -342,7 +349,7 @@
 
         const esCritico = disponible <= minStock;
 
-        const badgeCantidad = esCritico 
+        const badgeCantidad = esCritico     
             ? `<span class="badge bg-danger">${disponible} (poco stock)</span>`
             : `<span class="badge bg-success">${disponible}</span>`;
 
@@ -424,12 +431,33 @@ console.log("Elementos recibidos de la API:", lista);
         const fechaISO = item.fecha_reparacion ? item.fecha_reparacion.replace("", "T") : null;
         const FechaReparacion = fechaISO ? new Date (item.fecha_reparacion).toLocaleString("es-AR") : '<span class="text-danger fw-bold">No devuelto</span>';
 
+        const selectResponsable = document.getElementById('edit-responsable'); // o el id real de tu <select>
+            let docenteResponsable = item.responsable;
+            
+            if (docenteResponsable && selectResponsable) {
+                const opt = Array.from(selectResponsable.options).find(
+                    o => String(o.value) === String(docenteResponsable)
+                );
+                if (opt && opt.value) {
+                    // Si el texto es "Nombre Apellido: 3° Año", toma solo "Nombre Apellido"
+                    docenteResponsable = opt.textContent.split(':')[0].trim();
+                }
+            }    
+            const nombreDocente = [
+            item.docente_nombre,
+            item.docente_apellido
+        ].filter(Boolean).join(' ').trim();
+        
+        const responsableDe = (item.responsable && item.responsable.trim() && item.responsable.trim() !== '-')
+    ? item.responsable.trim()
+    : '-';
+
         tbody.innerHTML += `
             <tr>
                 <td>${FechaReparacion}</td>
                 <td class="fw-bold text-center">${item.nombre}</td>
                 <td class="text-center">${item.categoria}</td>
-                <td class="text-center"><span class="badge bg-danger fs-6">${item.estado}</span></td>
+                <td class="text-center"><span class="badge bg-danger fs-6">${responsableDe}</span></td>
                 <td class="text-center"><span class="badge bg-danger fs-6">${cantReparacion}</span></td>
                 <td class="text-center">${disponible}</td>
                 <td class="text-center">
@@ -887,6 +915,75 @@ if (motivo === 'Recomendacion' && selectDocente && selectDocente.value) {
     const inputReparacion = document.getElementById('edit-cant_reparacion');
     const contenedorReparacion = document.getElementById('contenedor-reparacion');
 
+    function toggleCampoResponsable() {
+    const estado = document.getElementById('edit-estado')?.value;
+    const contenedor = document.getElementById('contenedor-responsable');
+    const selectDocente = document.getElementById('edit-responsable');
+
+    if (!contenedor) return;
+
+    const esReparacion = estado === 'Reparacion';
+    contenedor.classList.toggle('d-none', !esReparacion);
+
+    if (!esReparacion && selectDocente) {
+        selectDocente.value = '';
+    }
+}
+
+    async function cargarDocentesResponsables(valorSeleccionado = '') {
+    const selectDestino = document.getElementById('edit-responsable');
+    if (!selectDestino) return;
+
+    const selectOrigen = document.getElementById('recomendacion-docente');
+
+    selectDestino.innerHTML = '<option value="" selected disabled>Seleccionar docente...</option>';
+
+    if (selectOrigen && selectOrigen.options.length > 1) {
+        Array.from(selectOrigen.options).forEach(opt => {
+            if (!opt.value) return;
+            const nuevaOpt = document.createElement('option');
+            nuevaOpt.value = opt.value;
+            nuevaOpt.textContent = opt.textContent;
+            selectDestino.appendChild(nuevaOpt);
+        });
+    } else {
+        try {
+            const res = await fetch('http://localhost:3000/api/docentes');
+            const docentes = await res.json();
+            (Array.isArray(docentes) ? docentes : []).forEach(doc => {
+                const nombreCompleto =
+                    doc.nombre_completo ||
+                    [doc.nombre, doc.apellido].filter(Boolean).join(' ').trim() ||
+                    doc.nombre;
+                const opt = document.createElement('option');
+                opt.value = nombreCompleto;
+                opt.textContent = nombreCompleto;
+                selectDestino.appendChild(opt);
+            });
+        } catch (err) {
+            console.error('Error al cargar docentes:', err);
+            selectDestino.innerHTML = '<option value="" disabled selected>No se pudieron cargar los docentes</option>';
+            return;
+        }
+    }
+
+    if (valorSeleccionado) {
+        selectDestino.value = valorSeleccionado;
+    }
+}
+
+estadoSelect?.addEventListener('change', () => {
+    toggleCampoResponsable();
+    const selectResp = document.getElementById('edit-responsable');
+
+    if (estadoSelect.value === 'Reparacion') {
+        const valorActual = selectResp?.value || '';
+        cargarDocentesResponsables(valorActual);
+    } else if (selectResp) {
+        selectResp.value = '';
+    }
+});
+
     const cantRep = parseInt(item.cant_reparacion) || 0;
 
     estadoSelect.value = item.estado || 'Disponible';
@@ -913,7 +1010,7 @@ if (motivo === 'Recomendacion' && selectDocente && selectDocente.value) {
 }
 
 async function guardarEdicion(event) {
-    event.preventDefault(); // Evita recargar la página
+    event.preventDefault();
 
     const idInput = document.getElementById('edit-id');
     const id = idInput ? idInput.value : null;
@@ -929,11 +1026,9 @@ async function guardarEdicion(event) {
     const stckMin = parseInt(document.getElementById('edit-stock_minimo').value) || 0;
     const estadoSeleccionado = document.getElementById('edit-estado').value;
 
-    // 1. Leemos SIEMPRE la cantidad del input de reparación (tenga el estado que tenga)
     const inputRep = document.getElementById('edit-cant_reparacion');
     let cantReparaciones = inputRep ? (parseInt(inputRep.value) || 0) : 0;
 
-    // Validaciones
     if (estadoSeleccionado === 'Reparacion' && cantReparaciones <= 0) {
         alert("Debes ingresar al menos una unidad para que el estado sea Reparación.");
         return;
@@ -944,29 +1039,34 @@ async function guardarEdicion(event) {
         return;
     }
 
-    // 2. Calculamos disponible y determinamos el estado final
     const disponible = cantTotal - cantReparaciones;
-    
+
     let estadoCalculado = estadoSeleccionado;
     if (disponible === 0 && cantReparaciones > 0) {
         estadoCalculado = 'Reparacion';
     } else if (disponible === 0 && cantReparaciones === 0) {
         estadoCalculado = 'Agotado';
-    }     
+    }
+
+    const selectResp = document.getElementById('edit-responsable');
+    const tieneReparacion = estadoCalculado === 'Reparacion' || cantReparaciones > 0;
+    const responsable = tieneReparacion && selectResp && selectResp.value
+        ? selectResp.value
+        : null;
 
     const datosEditados = {
         nombre: nombre,
-        categoria: categoria, 
+        categoria: categoria,
         cantidad_total: cantTotal,
         stock_minimo: stckMin,
         estado: estadoCalculado,
-        cant_reparacion: cantReparaciones
+        cant_reparacion: cantReparaciones,
+        responsable: responsable
     };
 
     console.log("Enviando a la API:", datosEditados);
 
     try {
-        // 3. Esperamos con 'await' a que la Base de Datos se actualice realmente
         const respuesta = await fetch(`${API_URL}/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -974,24 +1074,21 @@ async function guardarEdicion(event) {
         });
 
         if (!respuesta.ok) throw new Error(await respuesta.text());
-        alert("Datos actualizados con exito!")
-        // Ocultar el modal de Bootstrap
+        alert("Datos actualizados con exito!");
+
         const modalEl = document.getElementById('modalEditarInventario');
         if (window.bootstrap && bootstrap.Modal) {
             const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
             if (modal) modal.hide();
-        } else if (typeof $!== 'undefined') {$('#modalEditarInventario').modal('hide');
+        } else if (typeof $ !== 'undefined') {
+            $('#modalEditarInventario').modal('hide');
         }
 
-        // Limpiar residuos visuales de Bootstrap
         document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
         document.body.classList.remove('modal-open');
         document.body.style = '';
 
-        // Recargamos el inventario INMEDIATAMENTE de forma segura
         await cargarInventario();
-        
-
     } catch (error) {
         console.error("Error al actualizar:", error);
         alert('Error en el cliente o servidor al guardar los cambios.');
