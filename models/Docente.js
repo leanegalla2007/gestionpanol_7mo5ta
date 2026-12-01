@@ -5,7 +5,7 @@ class Docente {
     // Obtener todos los docentes
     static async getAll() {
         try {
-            const [rows] = await db.query('SELECT * FROM docentes ORDER BY apellido, nombre, dni, turno, curso, anio_curso');
+            const [rows] = await db.query('SELECT * FROM docentes ORDER BY apellido, nombre, dni, turno, curso, anio_curso, fecha_nacimiento, fecha_ingreso, telefono, materias');
             return rows;
         } catch (error) {
             throw new Error('Error al obtener los docentes: ' + error.message);
@@ -23,13 +23,13 @@ class Docente {
     }
 
     // Registrar un nuevo docente
-    static async create({nombre, apellido, dni, turno, curso, anio_curso}) {
+    static async create({nombre, apellido, dni, turno, curso, anio_curso, fecha_nacimiento, fecha_ingreso, telefono, materias}) {
         try {
             const aniosTexto = Array.isArray(anio_curso) ? anio_curso.join(', ') : anio_curso;
             // console.log("Valores exactos a insertar:", [nombre, apellido, dni, turno, curso, anio_curso]);
-            const sql = 'INSERT INTO docentes (nombre, apellido, dni, turno, curso, anio_curso) VALUES (?, ?, ?, ?, ?, ?)';
-            const [result] = await db.query(sql, [nombre, apellido, dni, turno, curso, aniosTexto]);
-            return { id: result.insertId, nombre, apellido, dni, turno, curso, anio_curso: aniosTexto};
+            const sql = 'INSERT INTO docentes (nombre, apellido, dni, turno, curso, anio_curso, fecha_nacimiento, fecha_ingreso, telefono, materias) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+            const [result] = await db.query(sql, [nombre, apellido, dni, turno, curso, aniosTexto, fecha_nacimiento, fecha_ingreso, telefono, materias]);
+            return { id: result.insertId, nombre, apellido, dni, turno, curso, anio_curso: aniosTexto, fecha_ingreso, fecha_nacimiento, telefono, materias};
         } catch (error) {
             throw new Error('Error al crear el docente: ' + error.message);
         }

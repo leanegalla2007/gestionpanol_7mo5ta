@@ -93,11 +93,11 @@
                         </div>
                         <div class="mb-3">
                         <label for="fecha_nacimiento" class="form-label">Año de nacimiento</label>
-                            <input type="date" id="fecha-nacimiento" class="form-control">
+                            <input type="date" id="fecha_nacimiento" class="form-control">
                         </div>
                         <div class="mb-3">
                         <label for="fecha_ingreso" class="form-label">Año de ingreso escolar</label>
-                            <input type="date" id="fecha-ingreso" class="form-control">
+                            <input type="date" id="fecha_ingreso" class="form-control">
                         </div>
                         <div class="mb-3">
                         <label for="telefono" class="form-label">Telefono Movil</label>
@@ -417,6 +417,10 @@ function abrirModalNovedadesPorIndice(index) {
                 const nombre = document.getElementById('docente-nombre').value;
                 const apellido = document.getElementById('docente-apellido').value;
                 const dni = document.getElementById('docente-dni').value.trim(); 
+                const fechaNacimiento = document.getElementById('fecha_nacimiento').value;
+                const fechaIngreso = document.getElementById('fecha_ingreso').value;
+                const telefono = document.getElementById('telefono').value;
+                const materias = document.getElementById('materias').value;
     const Mindigitosdni = 7;
     const Maxdigitosdni = 8;
     
@@ -431,25 +435,28 @@ function abrirModalNovedadesPorIndice(index) {
     const checkboxesAnios = document.querySelectorAll('input[name="anios"]:checked');
     const aniosSeleccionados = Array.from(checkboxesAnios).map(cb => cb.value);
     const aniosTexto = aniosSeleccionados.join(', ');
-    document.querySelectorAll('input[name="anios"]').forEach(checkboxesCursos => {
-        checkboxesAnios.addEventListener('change', () => {
-            const inputCicloBasico = document.querySelector('input[name="curso"][value="Basico"]');
-            const inputClicloSuperior = document.querySelector('input[name="name"][value="Superior"]');
+    document.querySelectorAll('input[name="anios"]').forEach(checkboxAnio => {
+    checkboxAnio.addEventListener('change', () => {
+        const marcados = Array.from(document.querySelectorAll('input[name="anios"]:checked'))
+            .map(cb => Number(cb.value));
 
-            if (aniosSeleccionados.length === 0) return;
+        const inputCicloBasico = document.querySelector('input[name="curso"][value="Basico"]');
+        const inputCicloSuperior = document.querySelector('input[name="curso"][value="Superior"]');
 
-            const esCicloBasico = aniosSeleccionados.some(anio => anio >= 1 && anio <= 3);
-            const esCicloSuperior = aniosSeleccionados.some(anio => anio >= 4);
+        if (marcados.length === 0) return;
 
-            if (esCicloBasico && !esCicloSuperior) {
-                if (inputCicloBasico) inputCicloBasico.checked = true;
-                if (inputClicloSuperior) inputClicloSuperior.checked = false;
-            } else if (esCicloSuperior && !esCicloBasico) {
-                if (inputClicloSuperior) inputClicloSuperior.checked = true;
-                if (inputCicloBasico) inputCicloBasico.checked = false;
-            }
-        })
-    })
+        const tieneBasico = marcados.some(anio => anio >= 1 && anio <= 3);
+        const tieneSuperior = marcados.some(anio => anio >= 4);
+
+        if (tieneBasico && !tieneSuperior) {
+            if (inputCicloBasico) inputCicloBasico.checked = true;
+            if (inputCicloSuperior) inputCicloSuperior.checked = false;
+        } else if (tieneSuperior && !tieneBasico) {
+            if (inputCicloSuperior) inputCicloSuperior.checked = true;
+            if (inputCicloBasico) inputCicloBasico.checked = false;
+        }
+    });
+});
     
     if (dni.length < Mindigitosdni) {
         alert("El DNI no puede tener menos de " + Mindigitosdni + " dígitos");
@@ -470,11 +477,15 @@ function abrirModalNovedadesPorIndice(index) {
         // 1. Armamos el objeto PRIMERO con el texto combinado (aniosTexto)
         const datosDocente = {
             nombre: nombre,
-            apellido: apellido,
-            dni: dni,
-            turno: turno,
-            curso: curso,
-            anio_curso: aniosTexto 
+    apellido: apellido,
+    dni: dni,
+    turno: turno,
+    curso: curso,
+    anio_curso: aniosTexto,
+    fecha_nacimiento: fechaNacimiento || null,
+    fecha_ingreso: fechaIngreso || null,
+    telefono: telefono || null,
+    materias: materias || null 
         };
 
         // 2. Hacemos el fetch mandando ese objeto

@@ -34,12 +34,23 @@
             <div class="form-group"><label for="precIngreso">Año de Ingreso</label><input type="number" id="precIngreso" placeholder="Ej: 2012" min="1970" max="2026" required></div>
           </div>
           <div class="asignaciones-box">
-            <label><i class="fa-solid fa-chalkboard"></i> Cursos a Cargo y Turno</label>
+            <label><i class="fa-solid fa-chalkboard"></i> Cursos a Cargo, Turno y Especialidad</label>
             <div class="form-row" style="margin-top: 8px;">
               <div class="form-group" style="margin-bottom: 5px;"><input type="text" id="tempCursoPrec" placeholder="Curso (Ej: 6° 5°)"></div>
               <div class="form-group" style="margin-bottom: 5px;">
-                <select id="tempTurnoPrec"><option value="Mañana">Mañana</option><option value="Tarde">Tarde</option><option value="Vespertino/Noche">Vespertino/Noche</option></select>
+                <select id="tempTurnoPrec">
+                  <option value="Mañana">Mañana</option>
+                  <option value="Tarde">Tarde</option>
+                  <option value="Vespertino/Noche">Vespertino/Noche</option>
+                </select>
               </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <select id="tempEspecialidadPrec">
+                <option value="Electromecánica">Electromecánica</option>
+                <option value="Informática">Informática</option>
+                <option value="Energías Renovables">Energías Renovables</option>
+              </select>
             </div>
             <button type="button" class="btn" style="background-color: #10b981; margin-top: 5px; padding: 8px;" onclick="addTempCursoPrec()"><i class="fa-solid fa-plus"></i> Agregar este Curso</button>
             <div id="tempCursosList" style="margin-top: 12px;"></div>
@@ -52,7 +63,7 @@
       </div>
       <div class="card">
         <h2><i class="fa-solid fa-id-card-clip"></i> Listado de Preceptores/as</h2>
-        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchPrecInput" placeholder="Buscar por Nombre o Curso a cargo..."></div>
+        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchPrecInput" placeholder="Buscar por Nombre, Especialidad o Curso a cargo..."></div>
         <div class="table-responsive"><table><thead><tr><th>Preceptor/a</th><th>Cursos a Cargo</th><th>Antigüedad / Jubilación</th><th>Novedades (Licencias / Salidas)</th><th>Acciones</th></tr></thead><tbody id="precTableBody"></tbody></table></div>
         <div id="emptyPrecState" class="empty-state" style="display: none;"><i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i><p>No hay preceptores registrados aún.</p></div>
       </div>

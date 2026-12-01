@@ -33,7 +33,26 @@ const teacherForm = document.getElementById('teacherForm');
 const teachersTableBody = document.getElementById('teachersTableBody');
 
 const pendientesModal = document.getElementById('pendientesModal');
-let students = JSON.parse(localStorage.getItem('preceptoria_alumnos')) || [];
+
+function safeGetStorage(key) {
+  try {
+    const item = localStorage.getItem(key);
+    return item ? JSON.parse(item) : [];
+  } catch (e) {
+    console.error(`Error leyendo ${key} de localStorage:`, e);
+    return [];
+  }
+}
+
+function safeSetStorage(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (e) {
+    console.error(`Error guardando ${key} en localStorage:`, e);
+  }
+}
+
+let students = safeGetStorage('preceptoria_alumnos');
 let editingIndex = null;
 let currentActiveCourseForTeachers = null;
 let currentStudentIndexForHistory = null;
@@ -42,6 +61,7 @@ let currentStudentIndexForPendientes = null;
 function togglePendientesDropdown() {
   const content = document.getElementById('dropdownContent');
   const arrow = document.getElementById('dropdownArrow');
+  if (!content || !arrow) return;
   if (content.style.display === 'none') {
     content.style.display = 'block';
     arrow.classList.replace('fa-chevron-down', 'fa-chevron-up');
@@ -52,6 +72,7 @@ function togglePendientesDropdown() {
 }
 
 function updateSelectedPendientesText() {
+  if (!itemsPendientes) return;
   const checkedItems = itemsPendientes.querySelectorAll('.materia-row');
   let count = 0;
   checkedItems.forEach(row => {
@@ -60,11 +81,12 @@ function updateSelectedPendientesText() {
   });
 
   const textSpan = document.getElementById('dropdownSelectedText');
+  if (!textSpan) return;
   if (count === 0) {
     textSpan.innerText = "Seleccionar materias...";
     textSpan.style.color = "#64748b";
   } else if (count === 1) {
-    textSpan.innerText = `1 materia seleccionada`;
+    textSpan.innerText = "1 materia seleccionada";
     textSpan.style.color = "var(--primary-color)";
   } else {
     textSpan.innerText = `${count} materias seleccionadas`;
@@ -72,88 +94,136 @@ function updateSelectedPendientesText() {
   }
 }
 
-PLAN_MATERIAS.forEach(mat => {
-  const row = document.createElement('div');
-  row.className = 'materia-row';
-  row.style.cssText = "display: flex; align-items: center; justify-content: space-between; background: white; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 5px;";
+if (itemsPendientes) {
+  PLAN_MATERIAS.forEach(mat => {
+    const row = document.createElement('div');
+    row.className = 'materia-row';
+    row.style.cssText = "display: flex; align-items: center; justify-content: space-between; background: white; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 5px;";
 
-  const leftDiv = document.createElement('div');
-  leftDiv.style.cssText = "display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1;";
-  
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.value = mat;
-  checkbox.style.cssText = "width: 16px; height: 16px; accent-color: var(--primary-color); cursor: pointer;";
-  checkbox.onchange = () => updateSelectedPendientesText();
+    const leftDiv = document.createElement('div');
+    leftDiv.style.cssText = "display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1;";
 
-  const span = document.createElement('span');
-  span.innerText = mat;
-  span.style.fontSize = "0.88rem";
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = mat;
+    checkbox.style.cssText = "width: 16px; height: 16px; accent-color: var(--primary-color); cursor: pointer;";
+    checkbox.onchange = () => updateSelectedPendientesText();
 
-  leftDiv.onclick = (e) => {
-    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
-      checkbox.checked = !checkbox.checked;
-      updateSelectedPendientesText();
+    const span = document.createElement('span');
+    span.innerText = mat;
+    span.style.fontSize = "0.88rem";
+
+    leftDiv.onclick = (e) => {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+        checkbox.checked = !checkbox.checked;
+        updateSelectedPendientesText();
+      }
+    };
+
+    leftDiv.appendChild(checkbox);
+    leftDiv.appendChild(span);
+
+    const selectAno = document.createElement('select');
+    selectAno.className = 'materia-ano-select';
+    selectAno.style.cssText = "width: 110px; padding: 4px 6px; font-size: 0.8rem; border-radius: 4px; border: 1px solid var(--border-color); background: #f8fafc;";
+
+    for (let i = 1; i <= 6; i++) {
+      const opt = document.createElement('option');
+      opt.value = `${i}° Año`;
+      opt.innerText = `${i}° Año`;
+      selectAno.appendChild(opt);
     }
-  };
 
-  leftDiv.appendChild(checkbox);
-  leftDiv.appendChild(span);
+    row.appendChild(leftDiv);
+    row.appendChild(selectAno);
+    itemsPendientes.appendChild(row);
+  });
+}
 
-  const selectAno = document.createElement('select');
-  selectAno.className = 'materia-ano-select';
-  selectAno.style.cssText = "width: 110px; padding: 4px 6px; font-size: 0.8rem; border-radius: 4px; border: 1px solid var(--border-color); background: #f8fafc;";
-  
-  for (let i = 1; i <= 6; i++) {
-    const opt = document.createElement('option');
-    opt.value = `${i}° Año`;
-    opt.innerText = `${i}° Año`;
-    selectAno.appendChild(opt);
+function setEspecialidadSafe(esp) {
+  if (!esp || !especialidadSelect) return;
+  const normalized = esp.trim().toLowerCase();
+  for (let opt of especialidadSelect.options) {
+    if (opt.value.toLowerCase() === normalized || opt.text.toLowerCase().includes(normalized)) {
+      especialidadSelect.value = opt.value;
+      return;
+    }
   }
+}
 
-  row.appendChild(leftDiv);
-  row.appendChild(selectAno);
-  itemsPendientes.appendChild(row);
-});
+if (cursoInput) {
+  cursoInput.addEventListener('input', () => {
+    const val = cursoInput.value.trim().toUpperCase();
+    if (!val) {
+      if (preceptorInput) preceptorInput.value = "";
+      return;
+    }
 
-cursoInput.addEventListener('input', () => {
-  const val = cursoInput.value.trim().toUpperCase();
-  const match = val.match(/\d+/);
-  if (match) {
-    const ano = parseInt(match[0], 10);
-    let preceptores = JSON.parse(localStorage.getItem('preceptoria_planta_preceptores')) || [];
+    let preceptores = safeGetStorage('preceptoria_planta_preceptores');
     let preceptorEncontrado = "Preceptor General";
+    let especialidadPreceptor = null;
+    let turnoPreceptor = null;
+
     for (let prec of preceptores) {
-      if (prec.cursos && prec.cursos.some(c => {
-        const cursoStr = typeof c === 'string' ? c : c.curso;
-        return cursoStr.trim().toUpperCase() === val;
-      })) {
-        preceptorEncontrado = prec.nombre;
-        break;
+      if (prec.cursos) {
+        const cursoMatch = prec.cursos.find(c => {
+          const cursoStr = typeof c === 'string' ? c : (c.curso || '');
+          return cursoStr.trim().toUpperCase() === val;
+        });
+        if (cursoMatch) {
+          preceptorEncontrado = prec.nombre;
+          if (typeof cursoMatch === 'object') {
+            especialidadPreceptor = cursoMatch.especialidad || null;
+            turnoPreceptor = cursoMatch.turno || null;
+          }
+          break;
+        }
       }
     }
-    preceptorInput.value = preceptorEncontrado;
-    if (ano === 7) turnoSelect.value = "Vespertino/Noche";
-    else if (ano >= 4) turnoSelect.value = "Tarde";
-    else turnoSelect.value = "Mañana";
-    if (ano <= 3) especialidadSelect.value = "Ciclo Básico";
-    else {
-      if (val.includes("INF") || val.includes("5°") || val.includes("6°")) especialidadSelect.value = "Informática";
-      else if (val.includes("ELE")) especialidadSelect.value = "Electromecánica";
-      else especialidadSelect.value = "Energías Renovables";
+
+    if (preceptorInput) preceptorInput.value = preceptorEncontrado;
+
+    const match = val.match(/\d+/);
+    const ano = match ? parseInt(match[0], 10) : null;
+
+    if (turnoSelect) {
+      if (turnoPreceptor) {
+        turnoSelect.value = turnoPreceptor;
+      } else if (ano !== null) {
+        if (ano === 7) turnoSelect.value = "Vespertino/Noche";
+        else if (ano >= 4) turnoSelect.value = "Tarde";
+        else turnoSelect.value = "Mañana";
+      }
     }
-  }
-});
+
+    if (especialidadSelect) {
+      if (especialidadPreceptor) {
+        setEspecialidadSafe(especialidadPreceptor);
+      } else if (ano !== null) {
+        if (ano <= 3) {
+          especialidadSelect.value = "Ciclo Básico";
+        } else {
+          if (val.includes("INF") || val.includes("5°") || val.includes("6°")) especialidadSelect.value = "Informática";
+          else if (val.includes("ELE")) especialidadSelect.value = "Electromecánica";
+          else if (val.includes("REN") || val.includes("ENR")) especialidadSelect.value = "Energías Renovables";
+          else especialidadSelect.value = "Informática";
+        }
+      }
+    }
+  });
+}
 
 function openPendientesModal(index) {
   currentStudentIndexForPendientes = index;
   const s = students[index];
-  document.getElementById('modalPendientesTitle').innerHTML = `<i class="fa-solid fa-folder-open" style="color: #d97706;"></i> Pendientes de: ${s.nombre}`;
-  
+  const titleEl = document.getElementById('modalPendientesTitle');
+  if (titleEl && s) titleEl.innerHTML = `<i class="fa-solid fa-folder-open" style="color: #d97706;"></i> Pendientes de: ${s.nombre}`;
+
   const container = document.getElementById('modalPendientesListContainer');
+  if (!container) return;
   container.innerHTML = '';
 
-  const savedPendientes = s.pendientes || [];
+  const savedPendientes = s ? (s.pendientes || []) : [];
 
   if (savedPendientes.length === 0) {
     container.innerHTML = `<p style="text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 15px;">Este alumno no tiene materias pendientes registradas.</p>`;
@@ -175,46 +245,47 @@ function openPendientesModal(index) {
     });
   }
 
-  pendientesModal.style.display = 'flex';
+  if (pendientesModal) pendientesModal.style.display = 'flex';
 }
 
 function closePendientesModal() {
-  pendientesModal.style.display = 'none';
+  if (pendientesModal) pendientesModal.style.display = 'none';
   currentStudentIndexForPendientes = null;
 }
 
 function renderStudents(filter = '') {
+  if (!coursesContainer || !graduatesContainer) return;
   coursesContainer.innerHTML = '';
   graduatesContainer.innerHTML = '';
-  const filteredStudents = students.filter(student => 
-    student.nombre.toLowerCase().includes(filter.toLowerCase()) ||
-    student.dni.includes(filter) ||
-    student.telefono.includes(filter) ||
-    student.curso.toLowerCase().includes(filter.toLowerCase()) ||
-    student.especialidad.toLowerCase().includes(filter.toLowerCase()) ||
-    student.preceptor.toLowerCase().includes(filter.toLowerCase()) ||
+  const filteredStudents = students.filter(student =>
+    (student.nombre || '').toLowerCase().includes(filter.toLowerCase()) ||
+    (student.dni || '').includes(filter) ||
+    (student.telefono || '').includes(filter) ||
+    (student.curso || '').toLowerCase().includes(filter.toLowerCase()) ||
+    (student.especialidad || '').toLowerCase().includes(filter.toLowerCase()) ||
+    (student.preceptor || '').toLowerCase().includes(filter.toLowerCase()) ||
     (student.pendientes && student.pendientes.some(p => {
       const name = typeof p === 'string' ? p : p.materia;
-      return name.toLowerCase().includes(filter.toLowerCase());
+      return (name || '').toLowerCase().includes(filter.toLowerCase());
     }))
   );
   const activeStudents = filteredStudents.filter(s => !s.egresado);
   const graduateStudents = filteredStudents.filter(s => s.egresado);
 
   if (activeStudents.length === 0) {
-    emptyState.style.display = 'block';
+    if (emptyState) emptyState.style.display = 'block';
   } else {
-    emptyState.style.display = 'none';
+    if (emptyState) emptyState.style.display = 'none';
     const groupedByCourse = {};
     activeStudents.forEach((student) => {
       const originalIndex = students.indexOf(student);
-      const cursoKey = student.curso.toUpperCase();
+      const cursoKey = (student.curso || '').toUpperCase();
       if (!groupedByCourse[cursoKey]) {
         groupedByCourse[cursoKey] = { preceptor: student.preceptor, especialidad: student.especialidad, students: [] };
       }
       groupedByCourse[cursoKey].students.push({ ...student, originalIndex });
     });
-    let docentes = JSON.parse(localStorage.getItem('preceptoria_planta_docente')) || [];
+    let docentes = safeGetStorage('preceptoria_planta_docente');
 
     for (const curso in groupedByCourse) {
       const courseData = groupedByCourse[curso];
@@ -257,13 +328,15 @@ function renderStudents(filter = '') {
         `;
       });
 
-      const specialtyBadge = courseData.especialidad !== 'Ciclo Básico' ? `<span class="specialty-tag"><i class="fa-solid fa-gear"></i> ${courseData.especialidad}</span>` : `<span class="specialty-tag" style="background:#e2e8f0; color:#475569;">Ciclo Básico</span>`;
+      const specialtyBadge = courseData.especialidad !== 'Ciclo Básico'
+        ? `<span class="specialty-tag"><i class="fa-solid fa-gear"></i> ${courseData.especialidad}</span>`
+        : `<span class="specialty-tag" style="background:#e2e8f0; color:#475569;">Ciclo Básico</span>`;
       let teachersBannerHTML = '';
       let profesoresDelCurso = [];
       docentes.forEach(doc => {
         if (doc.asignaciones) {
           doc.asignaciones.forEach(asig => {
-            if (asig.curso.toUpperCase() === curso.toUpperCase()) {
+            if (asig.curso && asig.curso.toUpperCase() === curso.toUpperCase()) {
               profesoresDelCurso.push(`<span><strong>${asig.materia}:</strong> ${doc.nombre}</span>`);
             }
           });
@@ -288,9 +361,9 @@ function renderStudents(filter = '') {
   }
 
   if (graduateStudents.length === 0) {
-    emptyGraduates.style.display = 'block';
+    if (emptyGraduates) emptyGraduates.style.display = 'block';
   } else {
-    emptyGraduates.style.display = 'none';
+    if (emptyGraduates) emptyGraduates.style.display = 'none';
     const groupedByYear = {};
     graduateStudents.forEach((student) => {
       const originalIndex = students.indexOf(student);
@@ -351,92 +424,105 @@ function renderStudents(filter = '') {
     }
   }
 }
-
-studentForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const pendientesSel = [];
-  const rows = itemsPendientes.querySelectorAll('.materia-row');
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type="checkbox"]');
-    const select = row.querySelector('select');
-    if (cb && cb.checked) {
-      pendientesSel.push({ materia: cb.value, ano: select.value });
+if (studentForm) {
+  studentForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pendientesSel = [];
+    if (itemsPendientes) {
+      const rows = itemsPendientes.querySelectorAll('.materia-row');
+      rows.forEach(row => {
+        const cb = row.querySelector('input[type="checkbox"]');
+        const select = row.querySelector('select');
+        if (cb && cb.checked) {
+          pendientesSel.push({ materia: cb.value, ano: select.value });
+        }
+      });
     }
+
+    const studentData = {
+      curso: cursoInput ? cursoInput.value.trim().toUpperCase() : '',
+      preceptor: preceptorInput ? preceptorInput.value : '',
+      nombre: document.getElementById('nombre') ? document.getElementById('nombre').value.trim() : '',
+      dni: document.getElementById('dni') ? document.getElementById('dni').value.trim() : '',
+      telefono: document.getElementById('telefono') ? document.getElementById('telefono').value.trim() : '',
+      calle: document.getElementById('calle') ? document.getElementById('calle').value.trim() : '',
+      casa: document.getElementById('casa') ? document.getElementById('casa').value.trim() : '',
+      turno: turnoSelect ? turnoSelect.value : '',
+      especialidad: especialidadSelect ? especialidadSelect.value : '',
+      pendientes: pendientesSel,
+      historial: editingIndex !== null ? students[editingIndex].historial || [] : [],
+      bloqueado: editingIndex !== null ? students[editingIndex].bloqueado : false,
+      egresado: editingIndex !== null ? students[editingIndex].egresado : false,
+      anoEgreso: editingIndex !== null ? students[editingIndex].anoEgreso : null
+    };
+
+    if (editingIndex !== null) {
+      students[editingIndex] = studentData;
+      editingIndex = null;
+      if (formTitle) formTitle.innerHTML = `<i class="fa-solid fa-user-plus"></i> Registrar Alumno`;
+      if (btnSubmit) btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
+      if (btnCancelEdit) btnCancelEdit.style.display = 'none';
+    } else {
+      students.push(studentData);
+    }
+
+    safeSetStorage('preceptoria_alumnos', students);
+    studentForm.reset();
+    if (itemsPendientes) {
+      itemsPendientes.querySelectorAll('.materia-row').forEach(row => {
+        row.querySelector('input[type="checkbox"]').checked = false;
+        row.querySelector('select').value = "1° Año";
+      });
+    }
+    updateSelectedPendientesText();
+    renderStudents();
   });
-
-  const studentData = {
-    curso: cursoInput.value.trim().toUpperCase(),
-    preceptor: preceptorInput.value,
-    nombre: document.getElementById('nombre').value.trim(),
-    dni: document.getElementById('dni').value.trim(),
-    telefono: document.getElementById('telefono').value.trim(),
-    calle: document.getElementById('calle').value.trim(),
-    casa: document.getElementById('casa').value.trim(),
-    turno: turnoSelect.value,
-    especialidad: especialidadSelect.value,
-    pendientes: pendientesSel,
-    historial: editingIndex !== null ? students[editingIndex].historial || [] : [],
-    bloqueado: editingIndex !== null ? students[editingIndex].bloqueado : false,
-    egresado: editingIndex !== null ? students[editingIndex].egresado : false,
-    anoEgreso: editingIndex !== null ? students[editingIndex].anoEgreso : null
-  };
-
-  if (editingIndex !== null) {
-    students[editingIndex] = studentData;
-    editingIndex = null;
-    formTitle.innerHTML = `<i class="fa-solid fa-user-plus"></i> Registrar Alumno`;
-    btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
-    btnCancelEdit.style.display = 'none';
-  } else {
-    students.push(studentData);
-  }
-
-  localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
-  studentForm.reset();
-  itemsPendientes.querySelectorAll('.materia-row').forEach(row => {
-    row.querySelector('input[type="checkbox"]').checked = false;
-    row.querySelector('select').value = "1° Año";
-  });
-  updateSelectedPendientesText();
-  renderStudents();
-});
+}
 
 function openHistoryModal(index) {
   currentStudentIndexForHistory = index;
   const s = students[index];
-  document.getElementById('modalStudentName').innerHTML = `<i class="fa-solid fa-folder-open"></i> Historial de: ${s.nombre}`;
+  const nameEl = document.getElementById('modalStudentName');
+  if (nameEl && s) nameEl.innerHTML = `<i class="fa-solid fa-folder-open"></i> Historial de: ${s.nombre}`;
   cancelHistoryEdit();
   renderHistoryTables();
-  historyModal.style.display = 'flex';
+  if (historyModal) historyModal.style.display = 'flex';
 }
 
-function closeHistoryModal() { historyModal.style.display = 'none'; currentStudentIndexForHistory = null; }
+function closeHistoryModal() {
+  if (historyModal) historyModal.style.display = 'none';
+  currentStudentIndexForHistory = null;
+}
 
-historyForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const tipo = document.getElementById('histTipo').value;
-  const fecha = document.getElementById('histFecha').value;
-  const detalle = document.getElementById('histDetalle').value.trim();
-  const editIdx = editHistoryIndexInput.value;
-  if (!students[currentStudentIndexForHistory].historial) students[currentStudentIndexForHistory].historial = [];
-  if (editIdx !== "") students[currentStudentIndexForHistory].historial[parseInt(editIdx)] = { tipo, fecha, detalle };
-  else students[currentStudentIndexForHistory].historial.push({ tipo, fecha, detalle });
-  localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
-  cancelHistoryEdit();
-  renderHistoryTables();
-  renderStudents();
-});
+if (historyForm) {
+  historyForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (currentStudentIndexForHistory === null) return;
+    const tipo = document.getElementById('histTipo') ? document.getElementById('histTipo').value : '';
+    const fecha = document.getElementById('histFecha') ? document.getElementById('histFecha').value : '';
+    const detalle = document.getElementById('histDetalle') ? document.getElementById('histDetalle').value.trim() : '';
+    const editIdx = editHistoryIndexInput ? editHistoryIndexInput.value : '';
+    if (!students[currentStudentIndexForHistory].historial) students[currentStudentIndexForHistory].historial = [];
+    if (editIdx !== "") students[currentStudentIndexForHistory].historial[parseInt(editIdx)] = { tipo, fecha, detalle };
+    else students[currentStudentIndexForHistory].historial.push({ tipo, fecha, detalle });
+    safeSetStorage('preceptoria_alumnos', students);
+    cancelHistoryEdit();
+    renderHistoryTables();
+    renderStudents();
+  });
+}
 
 function renderHistoryTables() {
   const faltasTbody = document.getElementById('faltasTableBody');
   const actasTbody = document.getElementById('actasTableBody');
   const repeticionTbody = document.getElementById('repeticionTableBody');
+  if (!faltasTbody || !actasTbody || !repeticionTbody) return;
   faltasTbody.innerHTML = ''; actasTbody.innerHTML = ''; repeticionTbody.innerHTML = '';
-  const list = students[currentStudentIndexForHistory].historial || [];
+  const list = (currentStudentIndexForHistory !== null && students[currentStudentIndexForHistory]) ? (students[currentStudentIndexForHistory].historial || []) : [];
   let f = 0, a = 0, r = 0;
   list.forEach((item, originalIdx) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td style="font-size:0.78rem;">${item.fecha}</td><td style="font-size:0.8rem;">${item.detalle}</td><td><div style="display:flex; gap:2px;"><button class="btn-action btn-edit" onclick="startHistoryEdit(${originalIdx})"><i class="fa-solid fa-pen"></i></button><button class="btn-action btn-delete" onclick="deleteHistoryItem(${originalIdx})"><i class="fa-solid fa-xmark"></i></button></div></td>`;
+    tr.innerHTML = `<td style="font-size:0.78rem;">${item.fecha || ''}</td><td style="font-size:0.8rem;">${item.detalle || ''}</td><td><div style="display:flex; gap:2px;"><button class="btn-action btn-edit" onclick="startHistoryEdit(${originalIdx})"><i class="fa-solid fa-pen"></i></button><button class="btn-action btn-delete" onclick="deleteHistoryItem(${originalIdx})"><i class="fa-solid fa-xmark"></i></button></div></td>`;
     if (item.tipo === 'Faltas') { faltasTbody.appendChild(tr); f++; }
     else if (item.tipo === 'Actas') { actasTbody.appendChild(tr); a++; }
     else if (item.tipo === 'Repetición') { repeticionTbody.appendChild(tr); r++; }
@@ -447,28 +533,31 @@ function renderHistoryTables() {
 }
 
 function startHistoryEdit(historyIdx) {
+  if (currentStudentIndexForHistory === null) return;
   const item = students[currentStudentIndexForHistory].historial[historyIdx];
+  if (!item) return;
   document.getElementById('histTipo').value = item.tipo;
   document.getElementById('histFecha').value = item.fecha;
   document.getElementById('histDetalle').value = item.detalle;
   editHistoryIndexInput.value = historyIdx;
-  historyFormTitle.innerText = "Editando Registro";
-  btnHistorySubmit.innerHTML = `<i class="fa-solid fa-check"></i> Actualizar`;
-  btnHistoryCancel.style.display = 'block';
+  if (historyFormTitle) historyFormTitle.innerText = "Editando Registro";
+  if (btnHistorySubmit) btnHistorySubmit.innerHTML = `<i class="fa-solid fa-check"></i> Actualizar`;
+  if (btnHistoryCancel) btnHistoryCancel.style.display = 'block';
 }
 
 function cancelHistoryEdit() {
-  historyForm.reset();
-  editHistoryIndexInput.value = "";
-  historyFormTitle.innerText = "Cargar Nuevo Registro al Historial";
-  btnHistorySubmit.innerHTML = `<i class="fa-solid fa-plus"></i> Añadir al Historial`;
-  btnHistoryCancel.style.display = 'none';
+  if (historyForm) historyForm.reset();
+  if (editHistoryIndexInput) editHistoryIndexInput.value = "";
+  if (historyFormTitle) historyFormTitle.innerText = "Cargar Nuevo Registro al Historial";
+  if (btnHistorySubmit) btnHistorySubmit.innerHTML = `<i class="fa-solid fa-plus"></i> Añadir al Historial`;
+  if (btnHistoryCancel) btnHistoryCancel.style.display = 'none';
 }
 
 function deleteHistoryItem(historyIdx) {
+  if (currentStudentIndexForHistory === null) return;
   if (confirm('¿Desea eliminar este registro?')) {
     students[currentStudentIndexForHistory].historial.splice(historyIdx, 1);
-    localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
+    safeSetStorage('preceptoria_alumnos', students);
     cancelHistoryEdit();
     renderHistoryTables();
     renderStudents();
@@ -476,40 +565,49 @@ function deleteHistoryItem(historyIdx) {
 }
 
 function openTeachersModal(curso) {
+  if (!curso) return;
   currentActiveCourseForTeachers = curso.toUpperCase();
-  modalCourseTitle.innerHTML = `Profesores del Curso: ${currentActiveCourseForTeachers}`;
+  if (modalCourseTitle) modalCourseTitle.innerHTML = `Profesores del Curso: ${currentActiveCourseForTeachers}`;
   renderTeachersTable();
-  teachersModal.style.display = 'flex';
+  if (teachersModal) teachersModal.style.display = 'flex';
 }
-function closeTeachersModal() { teachersModal.style.display = 'none'; currentActiveCourseForTeachers = null; }
+function closeTeachersModal() {
+  if (teachersModal) teachersModal.style.display = 'none';
+  currentActiveCourseForTeachers = null;
+}
 
-teacherForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const materia = document.getElementById('materiaNombre').value.trim();
-  const profesorNombre = document.getElementById('profesorNombre').value.trim();
-  let docentes = JSON.parse(localStorage.getItem('preceptoria_planta_docente')) || [];
-  let docenteExistente = docentes.find(d => d.nombre.toLowerCase() === profesorNombre.toLowerCase());
-  if (docenteExistente) {
-    if (!docenteExistente.asignaciones) docenteExistente.asignaciones = [];
-    docenteExistente.asignaciones.push({ materia, curso: currentActiveCourseForTeachers });
-  } else {
-    docentes.push({ nombre: profesorNombre, dni: '', telefono: '', edad: '', ingreso: '2020', asignaciones: [{ materia, curso: currentActiveCourseForTeachers }], novedades: [] });
-  }
-  localStorage.setItem('preceptoria_planta_docente', JSON.stringify(docentes));
-  document.getElementById('materiaNombre').value = '';
-  document.getElementById('profesorNombre').value = '';
-  renderTeachersTable();
-  renderStudents(searchInput.value);
-});
+if (teacherForm) {
+  teacherForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!currentActiveCourseForTeachers) return;
+    const materia = document.getElementById('materiaNombre') ? document.getElementById('materiaNombre').value.trim() : '';
+    const profesorNombre = document.getElementById('profesorNombre') ? document.getElementById('profesorNombre').value.trim() : '';
+    if (!materia || !profesorNombre) return;
+    let docentes = safeGetStorage('preceptoria_planta_docente');
+    let docenteExistente = docentes.find(d => d.nombre && d.nombre.toLowerCase() === profesorNombre.toLowerCase());
+    if (docenteExistente) {
+      if (!docenteExistente.asignaciones) docenteExistente.asignaciones = [];
+      docenteExistente.asignaciones.push({ materia, curso: currentActiveCourseForTeachers });
+    } else {
+      docentes.push({ nombre: profesorNombre, dni: '', telefono: '', edad: '', ingreso: '2020', asignaciones: [{ materia, curso: currentActiveCourseForTeachers }], novedades: [] });
+    }
+    safeSetStorage('preceptoria_planta_docente', docentes);
+    document.getElementById('materiaNombre').value = '';
+    document.getElementById('profesorNombre').value = '';
+    renderTeachersTable();
+    renderStudents(searchInput ? searchInput.value : '');
+  });
+}
 
 function renderTeachersTable() {
+  if (!teachersTableBody || !currentActiveCourseForTeachers) return;
   teachersTableBody.innerHTML = '';
-  let docentes = JSON.parse(localStorage.getItem('preceptoria_planta_docente')) || [];
+  let docentes = safeGetStorage('preceptoria_planta_docente');
   let asignacionesDelCurso = [];
   docentes.forEach((doc, docIndex) => {
     if (doc.asignaciones) {
       doc.asignaciones.forEach((asig, asigIndex) => {
-        if (asig.curso.toUpperCase() === currentActiveCourseForTeachers) {
+        if (asig.curso && asig.curso.toUpperCase() === currentActiveCourseForTeachers) {
           asignacionesDelCurso.push({ docenteIndex: docIndex, asigIndex: asigIndex, profesor: doc.nombre, materia: asig.materia });
         }
       });
@@ -527,24 +625,25 @@ function renderTeachersTable() {
 }
 
 function deleteCourseTeacher(docIndex, asigIndex) {
-  let docentes = JSON.parse(localStorage.getItem('preceptoria_planta_docente')) || [];
+  let docentes = safeGetStorage('preceptoria_planta_docente');
   if (docentes[docIndex] && docentes[docIndex].asignaciones) {
     docentes[docIndex].asignaciones.splice(asigIndex, 1);
-    localStorage.setItem('preceptoria_planta_docente', JSON.stringify(docentes));
+    safeSetStorage('preceptoria_planta_docente', docentes);
     renderTeachersTable();
-    renderStudents(searchInput.value);
+    renderStudents(searchInput ? searchInput.value : '');
   }
 }
 
 function promoteCourse(currentCourse) {
+  if (!currentCourse) return;
   const targetCourse = prompt(`Ingrese el curso destino para ${currentCourse} (ej: 7° 5°):`, "");
   if (!targetCourse || targetCourse.trim() === "") return;
   const cleanCurrent = currentCourse.trim().toUpperCase();
   const cleanTarget = targetCourse.trim().toUpperCase();
   students.forEach(student => {
-    if (!student.egresado && student.curso.toUpperCase() === cleanCurrent && !student.bloqueado) student.curso = cleanTarget;
+    if (!student.egresado && student.curso && student.curso.toUpperCase() === cleanCurrent && !student.bloqueado) student.curso = cleanTarget;
   });
-  localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
+  safeSetStorage('preceptoria_alumnos', students);
   renderStudents();
 }
 
@@ -552,97 +651,121 @@ function graduateAllSeventh() {
   const yearInput = prompt("Ingrese el año de egreso:", new Date().getFullYear());
   if (!yearInput) return;
   students.forEach(student => {
-    if (!student.egresado && student.curso.match(/7[°ºo]?/i) && !student.bloqueado) {
+    if (!student.egresado && student.curso && student.curso.match(/7[°ºo]?/i) && !student.bloqueado) {
       student.egresado = true;
       student.anoEgreso = yearInput.trim();
     }
   });
-  localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
+  safeSetStorage('preceptoria_alumnos', students);
   renderStudents();
 }
 
 function startEdit(index) {
   const student = students[index];
-  cursoInput.value = student.curso;
-  cursoInput.dispatchEvent(new Event('input'));
-  document.getElementById('preceptor').value = student.preceptor;
-  document.getElementById('nombre').value = student.nombre;
-  document.getElementById('dni').value = student.dni;
-  document.getElementById('telefono').value = student.telefono;
-  document.getElementById('calle').value = student.calle;
-  document.getElementById('casa').value = student.casa;
-  turnoSelect.value = student.turno;
-  especialidadSelect.value = student.especialidad;
-  
+  if (!student) return;
+  if (cursoInput) {
+    cursoInput.value = student.curso;
+    cursoInput.dispatchEvent(new Event('input'));
+  }
+  if (preceptorInput) preceptorInput.value = student.preceptor;
+  if (document.getElementById('nombre')) document.getElementById('nombre').value = student.nombre;
+  if (document.getElementById('dni')) document.getElementById('dni').value = student.dni;
+  if (document.getElementById('telefono')) document.getElementById('telefono').value = student.telefono;
+  if (document.getElementById('calle')) document.getElementById('calle').value = student.calle;
+  if (document.getElementById('casa')) document.getElementById('casa').value = student.casa;
+  if (turnoSelect) turnoSelect.value = student.turno;
+  if (especialidadSelect) especialidadSelect.value = student.especialidad;
+
   const savedPendientes = student.pendientes || [];
-  itemsPendientes.querySelectorAll('.materia-row').forEach(row => {
-    const cb = row.querySelector('input[type="checkbox"]');
-    const select = row.querySelector('select');
-    const found = savedPendientes.find(p => (typeof p === 'string' ? p : p.materia) === cb.value);
-    
-    if (found) {
-      cb.checked = true;
-      if (typeof found === 'object' && found.ano) {
-        select.value = found.ano;
+  if (itemsPendientes) {
+    itemsPendientes.querySelectorAll('.materia-row').forEach(row => {
+      const cb = row.querySelector('input[type="checkbox"]');
+      const select = row.querySelector('select');
+      const found = savedPendientes.find(p => (typeof p === 'string' ? p : p.materia) === cb.value);
+
+      if (found) {
+        cb.checked = true;
+        if (typeof found === 'object' && found.ano) {
+          select.value = found.ano;
+        }
+      } else {
+        cb.checked = false;
+        select.value = "1° Año";
       }
-    } else {
-      cb.checked = false;
-      select.value = "1° Año";
-    }
-  });
+    });
+  }
 
   updateSelectedPendientesText();
   editingIndex = index;
-  formTitle.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editando Alumno`;
-  btnSubmit.innerHTML = `<i class="fa-solid fa-check"></i> Actualizar Alumno`;
-  btnCancelEdit.style.display = 'block';
+  if (formTitle) formTitle.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editando Alumno`;
+  if (btnSubmit) btnSubmit.innerHTML = `<i class="fa-solid fa-check"></i> Actualizar Alumno`;
+  if (btnCancelEdit) btnCancelEdit.style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function cancelEdit() {
   editingIndex = null;
-  studentForm.reset();
-  itemsPendientes.querySelectorAll('.materia-row').forEach(row => {
-    row.querySelector('input[type="checkbox"]').checked = false;
-    row.querySelector('select').value = "1° Año";
-  });
+  if (studentForm) studentForm.reset();
+  if (itemsPendientes) {
+    itemsPendientes.querySelectorAll('.materia-row').forEach(row => {
+      row.querySelector('input[type="checkbox"]').checked = false;
+      row.querySelector('select').value = "1° Año";
+    });
+  }
   updateSelectedPendientesText();
-  formTitle.innerHTML = `<i class="fa-solid fa-user-plus"></i> Registrar Alumno`;
-  btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
-  btnCancelEdit.style.display = 'none';
+  if (formTitle) formTitle.innerHTML = `<i class="fa-solid fa-user-plus"></i> Registrar Alumno`;
+  if (btnSubmit) btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
+  if (btnCancelEdit) btnCancelEdit.style.display = 'none';
 }
 
 function graduateStudent(index) {
   const yearInput = prompt("Ingrese el año de egreso:", new Date().getFullYear());
-  if (yearInput) {
+  if (yearInput && students[index]) {
     students[index].egresado = true;
     students[index].anoEgreso = yearInput.trim();
-    localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
-    renderStudents(searchInput.value);
+    safeSetStorage('preceptoria_alumnos', students);
+    renderStudents(searchInput ? searchInput.value : '');
   }
 }
 
 function unGraduate(index) {
-  students[index].egresado = false;
-  students[index].anoEgreso = null;
-  localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
-  renderStudents(searchInput.value);
-}
-
-function toggleLock(index) {
-  students[index].bloqueado = !students[index].bloqueado;
-  localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
-  renderStudents(searchInput.value);
-}
-
-function deleteStudent(index) {
-  if (confirm('¿Desea eliminar el registro?')) {
-    students.splice(index, 1);
-    if (editingIndex === index) cancelEdit();
-    localStorage.setItem('preceptoria_alumnos', JSON.stringify(students));
-    renderStudents(searchInput.value);
+  if (students[index]) {
+    students[index].egresado = false;
+    students[index].anoEgreso = null;
+    safeSetStorage('preceptoria_alumnos', students);
+    renderStudents(searchInput ? searchInput.value : '');
   }
 }
 
-searchInput.addEventListener('input', (e) => renderStudents(e.target.value));
+function toggleLock(index) {
+  if (students[index]) {
+    students[index].bloqueado = !students[index].bloqueado;
+    safeSetStorage('preceptoria_alumnos', students);
+    renderStudents(searchInput ? searchInput.value : '');
+  }
+}
+
+function deleteStudent(index) {
+  if (students[index] && confirm('¿Desea eliminar el registro?')) {
+    students.splice(index, 1);
+    if (editingIndex === index) cancelEdit();
+    safeSetStorage('preceptoria_alumnos', students);
+    renderStudents(searchInput ? searchInput.value : '');
+  }
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'preceptoria_planta_preceptores' || e.key === 'preceptoria_alumnos') {
+    students = safeGetStorage('preceptoria_alumnos');
+    renderStudents(searchInput ? searchInput.value : '');
+    if (cursoInput && cursoInput.value.trim()) {
+      cursoInput.dispatchEvent(new Event('input'));
+    }
+  }
+});
+
+if (searchInput) {
+  searchInput.addEventListener('input', (e) => renderStudents(e.target.value));
+}
+
 renderStudents();

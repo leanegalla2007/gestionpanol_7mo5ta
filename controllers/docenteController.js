@@ -13,30 +13,52 @@ const docenteController = {
     },
 
     createDocente: async (req, res) => {
-        try {
-            console.log("-> BODY RECIBIDO EN DOCENTES:", req.body);
+    try {
+        console.log("-> BODY RECIBIDO EN DOCENTES:", req.body);
 
-            const { nombre, apellido, dni, turno, curso, anio_curso, fecha_nacimiento, fecha_ingreso, telefono, materias } = req.body;
+        const {
+            nombre,
+            apellido,
+            dni,
+            turno = null,
+            curso = null,
+            anio_curso = null,
+            fecha_nacimiento = null,
+            fecha_ingreso = null,
+            telefono = null,
+            materias = null
+        } = req.body;
 
-            // 1. Validamos PRIMERO que no falte ningún dato
-            if (!nombre || !apellido || !dni || !turno || !curso || !anio_curso, fecha_nacimiento, fecha_ingreso, telefono, materias) {
-                return res.status(400).json({ message: 'Todos los campos son obligatorios.' });
-            }
-
-            // 2. Guardamos UNICAMENTE UNA VEZ usando req.body
-            const nuevoDocente = await Docente.create({ nombre, apellido, dni, turno, curso, anio_curso, fecha_nacimiento, fecha_ingreso });
-
-            // 3. Respondemos con status 201
-            return res.status(201).json({ message: 'Docente registrado con éxito', docente: nuevoDocente });
-
-        } catch (error) {
-            console.error("🔴 ERROR EXACTO AL CREAR DOCENTE:", error);
-                if (error.code === 'ER_DUP_ENTRY' || error.errno === 1062 || (error.message && error.message.includes('Duplicate entry'))) {
-                return res.status(400).json({ error: 'El DNI ingresado ya se encuentra registrado en el sistema.' });
-            }
-            return res.status(500).json({ error: error.message });
+        // Validamos solo los datos mínimos obligatorios
+        if (!nombre || !apellido || !dni) {
+            return res.status(400).json({ message: 'Nombre, apellido y DNI son obligatorios.' });
         }
-    },
+
+        const datosDocente = {
+            nombre: String(nombre).trim(),
+            apellido: String(apellido).trim(),
+            dni: String(dni).trim(),
+            turno: turno || null,
+            curso: curso || null,
+            anio_curso: anio_curso || null,
+            fecha_nacimiento: fecha_nacimiento || null,
+            fecha_ingreso: fecha_ingreso || null,
+            telefono: telefono || null,
+            materias: materias || null
+        };
+
+        const nuevoDocente = await Docente.create(datosDocente);
+
+        return res.status(201).json({ message: 'Docente registrado con éxito', docente: nuevoDocente });
+
+    } catch (error) {
+        console.error("🔴 ERROR EXACTO AL CREAR DOCENTE:", error);
+        if (error.code === 'ER_DUP_ENTRY' || error.errno === 1062 || (error.message && error.message.includes('Duplicate entry'))) {
+            return res.status(400).json({ error: 'El DNI ingresado ya se encuentra registrado en el sistema.' });
+        }
+        return res.status(500).json({ error: error.message });
+    }
+},
 
     getDocentesPorAnio: async (req, res) => {
         try {
