@@ -60,21 +60,30 @@ const docenteController = {
     }
 },
 
-    getDocentesPorAnio: async (req, res) => {
+getDocentesPorAnio: async (req, res) => {
         try {
             const { anio } = req.params;
-            let sql = `SELECT * FROM docentes`;
+            let sql = `
+                SELECT
+                    d.*,
+                    COUNT(dn.id) AS cantidad_novedades
+                FROM docentes d
+                LEFT JOIN docente_novedades dn ON dn.docente_id = d.id
+            `;
             let params = [];
 
             if (anio) {
-                sql += ` WHERE anio_curso LIKE ?`;
+                sql += ` WHERE d.anio_curso LIKE ?`;
                 params.push(`%${anio}%`);
             }
+
+            sql += ` GROUP BY d.id ORDER BY d.id DESC`;
 
             const [rows] = await db.query(sql, params);
             res.status(200).json(rows);
         } catch (error) {
             console.error("🔴 Error en getDocentesPorAnio:", error);
+            res.status(500).json({ error: error.message });
         }
     }
 };

@@ -2,7 +2,13 @@ const express = require("express");
 const router = express.Router();
 const docenteController = require("../controllers/docenteController");
 const elementoController = require("../controllers/elementoController");
-const prestamoController = require("../controllers/prestamoController")
+const prestamoController = require("../controllers/prestamoController");
+const novedadController = require("../controllers/novedadController");
+
+//seccion de novedades
+router.get('/novedades/:docenteId', novedadController.getPorDocente);
+router.post('/novedades', novedadController.crear);
+router.delete('/novedades/:id', novedadController.eliminar);
 
 //seccion de docentes
 router.get("/docentes", docenteController.getAllDocentes);

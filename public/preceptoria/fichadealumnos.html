@@ -20,8 +20,8 @@
       </div>
       <div style="display: flex; gap: 10px;">
         <a href="preceptores.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #10b981;"><i class="fa-solid fa-user-tie"></i> Gestión de Preceptores</a>
-        <a href="profesores.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #0284c7;"><i class="fa-solid fa-chalkboard-user"></i> Gestión de Profesores</a>
-        <a href="/../index.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #d97706;"><i class="fa-solid fa-chalkboard-user"></i> Volver al inicio</a>
+        <a href="/../seleccionAnio.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #0284c7;"><i class="fa-solid fa-chalkboard-user"></i> Gestión de Profesores</a>
+        <a href="/../index.html" class="btn" style="width: auto; text-decoration: none; margin-top: 0; background-color: #d97706;"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
       </div>
     </header>
     <div class="grid-container">
@@ -29,7 +29,7 @@
         <h2 id="formTitle"><i class="fa-solid fa-user-plus"></i> Registrar Alumno</h2>
         <form id="studentForm">
           <div class="form-group"><label for="curso">Curso / División</label><input type="text" id="curso" placeholder="Ej: 6° 5° o 7° 1°" required></div>
-          <div class="form-group preceptor-card"><label for="preceptor"><i class="fa-solid fa-user-tie"></i> Preceptor / Preceptora a Cargo (Auto)</label><input type="text" id="preceptor" placeholder="Se asigna según el curso" readonly style="background:#f1f5f9;"></div>
+          <div class="form-group preceptor-card"><label for="preceptor"><i class="fa-solid fa-user-tie"></i> Preceptor/a a Cargo (Auto)</label><input type="text" id="preceptor" placeholder="Se asigna según el curso" readonly style="background:#f1f5f9;"></div>
           <div class="form-group" style="margin-top: 15px;"><label for="nombre">Nombre y Apellido del Alumno</label><input type="text" id="nombre" placeholder="Ej: Juan Pérez" required></div>
           <div class="form-row">
             <div class="form-group"><label for="dni">DNI</label><input type="text" id="dni" placeholder="Ej: 45678901" required></div>
@@ -82,9 +82,21 @@
       <div class="modal-body">
         <form id="teacherForm">
           <div class="form-row">
-            <div class="form-group"><label for="materiaNombre">Materia</label><input type="text" id="materiaNombre" placeholder="Ej: Redes Locales" required></div>
-            <div class="form-group"><label for="profesorNombre">Profesor / Profesoras</label><input type="text" id="profesorNombre" placeholder="Ej: Ing. Martínez" required></div>
+          <div class="form-group">
+            <label for="materiaNombre">Materia</label>
+            <input type="text" id="materiaNombre" placeholder="Ej: Redes Locales" required>
           </div>
+          <div class="form-group">
+            <label for="profesorNombre">Profesor/as</label>
+            <select id="profesorNombre" required>
+              <option value="">Cargando docentes...</option>
+            </select>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #64748b; margin-top: 6px; cursor: pointer; white-space: nowrap;">
+              <input type="checkbox" id="mostrarTodosDocentes" onchange="cargarDocentesDesdeBD(currentActiveCourseForTeachers)">
+              Mostrar docentes de otros años
+            </label>
+          </div>
+        </div>
           <button type="submit" class="btn" style="margin-top: 0;"><i class="fa-solid fa-plus"></i> Asignar Materia / Profesor</button>
         </form>
         <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">

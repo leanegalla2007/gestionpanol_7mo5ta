@@ -4,10 +4,18 @@ const db = require('../config/db');
 class Docente {
     // Obtener todos los docentes
     static async getAll() {
-        try {
-            const [rows] = await db.query('SELECT * FROM docentes ORDER BY apellido, nombre, dni, turno, curso, anio_curso, fecha_nacimiento, fecha_ingreso, telefono, materias');
-            return rows;
-        } catch (error) {
+    try{
+        const [rows] = await db.query(`
+        SELECT
+            d.*,
+            COUNT(dn.id) AS cantidad_novedades
+        FROM docentes d
+        LEFT JOIN docente_novedades dn ON dn.docente_id = d.id
+        GROUP BY d.id
+        ORDER BY d.id DESC
+    `);
+    return rows;
+        }catch (error) {
             throw new Error('Error al obtener los docentes: ' + error.message);
         }
     }

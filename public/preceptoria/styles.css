@@ -1,3 +1,53 @@
+#teachersModal .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  align-items: start;
+}
+
+#teachersModal .form-group {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+#teachersModal .form-group input,
+#teachersModal .form-group select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+  background-color: #ffffff;
+  font-size: 0.95rem;
+}
+
+#teachersModal .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#teachersModal table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+#teachersModal th,
+#teachersModal td {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  padding: 8px 10px;
+}
+
+#teachersModal th:last-child,
+#teachersModal td:last-child {
+  width: 70px;
+  text-align: center;
+}
+
 :root {
   --primary-color: #1e3a8a;
   --primary-hover: #1e40af;
@@ -101,3 +151,4 @@ tr.locked-student td { color: #92400e; }
 .modal-header h3 { color: var(--primary-color); font-size: 1.2rem; }
 .close-modal { background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer; }
 .close-modal:hover { color: #1e293b; }
+

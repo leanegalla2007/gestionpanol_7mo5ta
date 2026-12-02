@@ -563,13 +563,62 @@ function deleteHistoryItem(historyIdx) {
     renderStudents();
   }
 }
-
 function openTeachersModal(curso) {
   if (!curso) return;
   currentActiveCourseForTeachers = curso.toUpperCase();
   if (modalCourseTitle) modalCourseTitle.innerHTML = `Profesores del Curso: ${currentActiveCourseForTeachers}`;
+  cargarDocentesDesdeBD(currentActiveCourseForTeachers);
   renderTeachersTable();
-  if (teachersModal) teachersModal.style.display = 'flex';
+  if (teachersModal) teachersModal.style.display = 'flex';  
+
+}
+async function cargarDocentesDesdeBD(cursoActual = '') {
+const select = document.getElementById('profesorNombre');
+if (!select) return;
+
+const mostrarTodos = document.getElementById('mostrarTodosDocentes')?.checked ?? false;
+const matchAnio = String(cursoActual).match(/\d+/);
+const anioCurso = matchAnio ? matchAnio[0] : null;
+
+select.innerHTML = `<option value="">Cargando docentes...</option>`;
+
+try {
+  const resp = await fetch('/api/docentes');
+  if (!resp.ok) throw new Error('No se pudieron obtener los docentes');
+
+  let docentesBD = await resp.json();
+
+  if (!mostrarTodos && anioCurso) {
+    docentesBD = docentesBD.filter((doc) => {
+      const aniosStr = String(doc.anio_curso ?? '');
+      const tokens = aniosStr.split(',').map((t) => t.replace(/\D/g, ''));
+      return tokens.includes(anioCurso);
+    });
+  }
+
+  select.innerHTML = `<option value="">Seleccioná un docente...</option>`;
+
+  docentesBD.forEach((doc) => {
+    const nombreCompleto = `${doc.nombre ?? ''} ${doc.apellido ?? ''}`.trim();
+    if (!nombreCompleto) return;
+
+    const etiquetaAnio = doc.anio_curso ? ` (${doc.anio_curso})` : '';
+    const option = document.createElement('option');
+    option.value = nombreCompleto;
+    option.textContent = doc.apellido
+      ? `${doc.nombre} ${doc.apellido} - Años: ${etiquetaAnio}`
+      : `${nombreCompleto}${etiquetaAnio}`;
+    option.dataset.id = doc.id ?? '';
+    select.appendChild(option);
+  });
+
+  if (docentesBD.length === 0) {
+    select.innerHTML = `<option value="">No hay docentes registrados para este año</option>`;
+  }
+} catch (error) {
+  console.error('Error al cargar docentes desde la BD:', error);
+  select.innerHTML = `<option value="">Error al cargar docentes</option>`;
+}
 }
 function closeTeachersModal() {
   if (teachersModal) teachersModal.style.display = 'none';

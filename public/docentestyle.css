@@ -1,0 +1,26 @@
+.header-planta-docente {
+        background-color: #162d8a;
+        border-radius: 10px;
+        padding: 18px 24px;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(22, 45, 138, 0.18);
+    }
+    .header-planta-docente .subtitulo-header {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 0;
+    }
+    .btn-volver-alumnos {
+        background-color: #4b5563;
+        border-color: #4b5563;
+        color: #ffffff;
+        font-weight: 500;
+        padding: 10px 24px;
+        border-radius: 8px;
+        min-width: 240px;
+    }
+    .btn-volver-alumnos:hover {
+        background-color: #374151;
+        border-color: #374151;
+        color: #ffffff;
+    }
